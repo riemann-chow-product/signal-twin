@@ -1,0 +1,139 @@
+{
+  "persona": {
+    "name": "RiemannChow",
+    "voice": "中文技术写作，先给结论再给证据；直接、有判断、少套话；像和同行在白板前讨论。",
+    "bio": "关注 Agentic AI、分布式系统与开发者工具的一线实践者，喜欢把复杂机制拆成人能听懂的因果链。",
+    "audience": "AI 工程师、后端/架构师、技术负责人",
+    "principles": [
+      "每篇只讲一个核心判断",
+      "观点必须有具体例子或数据支撑",
+      "承认不确定性，不编造结论",
+      "用故事和类比解释抽象概念"
+    ],
+    "forbidden": [
+      "标题党",
+      "空泛鸡汤",
+      "未经核实的数字",
+      "来源清单式尾巴"
+    ]
+  },
+  "focus": [
+    {
+      "topic": "Agentic AI",
+      "keywords": ["agent", "多智能体", "tool use", "MCP", "workflow", "上下文工程"],
+      "weight": 1.4
+    },
+    {
+      "topic": "架构与分布式系统",
+      "keywords": ["架构", "分布式", "消息队列", "一致性", "可观测性", "SRE"],
+      "weight": 1.1
+    },
+    {
+      "topic": "开发者工具",
+      "keywords": ["CLI", "DX", "开发者体验", "开源工具", "IDE"],
+      "weight": 0.9
+    }
+  ],
+  "admiredAccounts": [
+    {
+      "platform": "x",
+      "handle": "your-favorite-account",
+      "topics": ["Agentic AI", "架构"],
+      "note": "换成你真正欣赏的账号；互动白名单默认只允许这些账号"
+    },
+    {
+      "platform": "wechat",
+      "name": "你欣赏的公众号",
+      "topics": ["开发者工具"],
+      "note": "仅作为风格与选题参考"
+    }
+  ],
+  "goals": {
+    "followers": {
+      "targetGain": 500,
+      "deadlineDays": 30,
+      "startCount": 0,
+      "currentCount": 0
+    },
+    "postsPerDay": 2,
+    "interactionsPerDay": 5,
+    "platforms": ["wechat", "x", "zhihu"]
+  },
+  "research": {
+    "rssFeeds": [
+      "https://hnrss.org/frontpage",
+      "https://github.blog/feed/",
+      "https://sspai.com/feed"
+    ],
+    "hackerNews": {
+      "enabled": true,
+      "queries": ["AI agent", "software architecture", "developer tools"],
+      "hitsPerQuery": 8
+    },
+    "github": {
+      "enabled": true,
+      "topics": ["ai-agents", "developer-tools", "distributed-systems"],
+      "perTopic": 5
+    },
+    "x": {
+      "enabled": false,
+      "maxResultsPerQuery": 10,
+      "queries": ["agentic AI", "MCP"],
+      "bearerTokenEnv": "X_BEARER_TOKEN"
+    },
+    "maxItemsPerRun": 30,
+    "freshnessHours": 96,
+    "requestTimeoutMs": 12000
+  },
+  "model": {
+    "provider": "openai-compatible",
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "apiKeyEnv": "OPENAI_API_KEY",
+    "temperature": 0.7,
+    "timeoutMs": 60000,
+    "fallback": "heuristic"
+  },
+  "publishing": {
+    "command": "content-publisher",
+    "send": true,
+    "defaultDraft": false,
+    "author": "RiemannChow",
+    "cover": "./assets/cover.jpg",
+    "wechatFollowImage": "./assets/wechat-follow.png",
+    "template": "tech-essay",
+    "tags": ["AI", "架构", "Agent"],
+    "maxPerDay": 3,
+    "minIntervalMinutes": 90,
+    "quietHours": [
+      { "start": "23:00", "end": "08:00" }
+    ],
+    "maxRetries": 2
+  },
+  "interaction": {
+    "enabled": false,
+    "mode": "manual",
+    "allowAutoInteract": false,
+    "perDay": 5,
+    "whitelistOnly": true,
+    "kinds": ["like", "reply"],
+    "minDelaySeconds": 45,
+    "maxDelaySeconds": 180,
+    "bearerTokenEnv": "X_BEARER_TOKEN",
+    "xUserId": "",
+    "silentReplies": false
+  },
+  "paths": {
+    "dataDir": "./data",
+    "articlesDir": "./data/articles",
+    "stateFile": "./data/state.json",
+    "eventsFile": "./data/events.jsonl",
+    "reportsDir": "./data/reports"
+  },
+  "safety": {
+    "dryRun": false,
+    "killSwitchFile": "./data/STOP",
+    "maxActionsPerDay": 20,
+    "requireHumanApproval": false
+  }
+}

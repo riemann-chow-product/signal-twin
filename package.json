@@ -1,0 +1,31 @@
+{
+  "name": "signal-twin",
+  "version": "0.1.0",
+  "description": "Autonomous personal media agent: research, plan, schedule, publish and validate with a digital twin of your taste.",
+  "main": "src/index.js",
+  "bin": {
+    "signal-twin": "bin/signal-twin.js"
+  },
+  "scripts": {
+    "cli": "node bin/signal-twin.js",
+    "test": "node --test test/*.test.js",
+    "doctor": "node bin/signal-twin.js doctor",
+    "run": "node bin/signal-twin.js run --once"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/riemann-chow-product/signal-twin.git"
+  },
+  "keywords": [
+    "agent",
+    "content",
+    "automation",
+    "publisher",
+    "personal-media"
+  ],
+  "dependencies": {}
+}
