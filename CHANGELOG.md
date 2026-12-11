@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6
+
+- Generated a dependency-free fallback follow image in hosted runs when `WECHAT_FOLLOW_PNG_BASE64` is missing.
+- Fixed X publishing failures caused by the required follow image pointing to a missing local file.
+- Added tests for the fallback PNG generator.
+
 ## 0.3.5
 
 - Fixed quiet-hour scheduling on UTC hosted runners by interpreting `publishing.quietHours` in the configured `publishing.timezone` (default `Asia/Shanghai`).

@@ -216,7 +216,8 @@ jobs:
             printf '%s' "$COVER_JPG_B64" | base64 -d > assets/cover.jpg
           fi
           if [ ! -f assets/wechat-follow.png ]; then
-            echo "::warning::WECHAT_FOLLOW_PNG_BASE64 is not set; WeChat articles will miss the required follow image."
+            node scripts/generate-fallback-follow-image.js assets/wechat-follow.png
+            echo "::warning::WECHAT_FOLLOW_PNG_BASE64 is not set; generated a fallback follow image."
           fi
 
       - name: Prepare task config
