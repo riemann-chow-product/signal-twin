@@ -22,3 +22,9 @@
 {"ts":"2026-12-11T06:47:26.493Z","runId":"run-4a2b8835","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T06:47:00.000Z"]}
 {"ts":"2026-12-11T06:47:30.244Z","runId":"run-4a2b8835","stage":"publish","type":"failure","id":"it-c800ae461d","platform":"x","url":null,"error":"✗ ❌ X.com: 图片文件不存在: /home/runner/work/signal-twin/signal-twin/assets/wechat-follow.png\n✗ 💥 全部发布失败\n"}
 {"ts":"2026-12-11T06:47:30.245Z","runId":"run-4a2b8835","stage":"pipeline","type":"complete","ok":false,"published":1}
+{"ts":"2026-12-11T06:51:35.708Z","runId":"run-83e7cf5c","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-11T06:51:37.108Z","runId":"run-83e7cf5c","stage":"research","type":"complete","count":30,"stats":{"sources":5,"failed":[],"raw":79}}
+{"ts":"2026-12-11T06:51:37.122Z","runId":"run-83e7cf5c","stage":"plan","type":"complete","source":"heuristic","count":1,"planId":"plan-1796971895706"}
+{"ts":"2026-12-11T06:51:37.148Z","runId":"run-83e7cf5c","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T06:51:00.000Z"]}
+{"ts":"2026-12-11T06:51:41.444Z","runId":"run-83e7cf5c","stage":"publish","type":"failure","id":"it-2a9a2334b5","platform":"x","url":null,"error":"✗ ❌ X.com: X API error (403): Forbidden\n✗ 💥 全部发布失败\n"}
+{"ts":"2026-12-11T06:51:41.446Z","runId":"run-83e7cf5c","stage":"pipeline","type":"complete","ok":false,"published":1}
