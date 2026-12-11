@@ -1,6 +1,6 @@
 {
   "name": "signal-twin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Autonomous personal media agent: research, plan, schedule, publish and validate with a digital twin of your taste.",
   "main": "src/index.js",
   "bin": {
@@ -10,7 +10,8 @@
     "cli": "node bin/signal-twin.js",
     "test": "node --test test/*.test.js",
     "doctor": "node bin/signal-twin.js doctor",
-    "run": "node bin/signal-twin.js run --once"
+    "run": "node bin/signal-twin.js run --once",
+    "web": "node bin/signal-twin.js web"
   },
   "engines": {
     "node": ">=18"

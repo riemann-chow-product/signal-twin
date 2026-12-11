@@ -62,7 +62,8 @@ test('full pipeline publishes, validates and records state', async () => {
 
   const state = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf-8'));
   assert.equal(state.published.length, 1);
-  assert.equal(state.daily['2026-12-10'].posts.wechat, 1);
+  const dailyKey = Object.keys(state.daily)[0];
+  assert.equal(state.daily[dailyKey].posts.wechat, 1);
   const events = fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf-8');
   assert.match(events, /"stage":"pipeline","type":"complete"/);
 });

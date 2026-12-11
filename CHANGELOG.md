@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Added a local Web console (`signal-twin web`) for managing persona, goals, pipeline runs, cron/one-time schedules, content, reports and event logs.
+- Added persistent cron scheduling with pause switch and run progress tracking.
+
 ## 0.1.0
 
 - Initial autonomous pipeline: research → plan → schedule → publish → validate → feedback.

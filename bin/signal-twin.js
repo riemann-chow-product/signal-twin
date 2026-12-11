@@ -20,6 +20,7 @@ const { selectTasks } = require('../src/lib/scheduler');
 const { InteractionAgent } = require('../src/lib/interactions');
 const { validateArticle } = require('../src/lib/validator');
 const { renderDailyReport } = require('../src/lib/report');
+const { createApp } = require('../web/server');
 const { dayKey, sleep } = require('../src/lib/utils');
 
 const HELP = `
@@ -28,6 +29,7 @@ signal-twin — autonomous persona-driven publishing agent
 Usage: signal-twin <command> [options]
 
 Commands:
+  web [--port 3000]            Start the local Web console
   init                         Write config/example.json to config/user.json
   doctor                       Check config, publisher CLI, model and paths
   run --once                   Run the full pipeline once
@@ -57,6 +59,8 @@ function parse(argv) {
       once: { type: 'boolean', default: false },
       serve: { type: 'boolean', default: false },
       interval: { type: 'string', default: '60' },
+      port: { type: 'string', default: '3000' },
+      host: { type: 'string', default: '127.0.0.1' },
       days: { type: 'string', default: '7' },
       followers: { type: 'string' },
       platform: { type: 'string', default: 'x' },
@@ -125,6 +129,15 @@ async function main() {
     checks.push({ name: 'kill switch', ok: !fs.existsSync(path.resolve(config.safety.killSwitchFile)), detail: config.safety.killSwitchFile });
     print(checks.map((check) => `${check.ok ? '✓' : '×'} ${check.name}: ${check.detail}`).join('\n'), false);
     if (checks.some((check) => !check.ok)) process.exitCode = 1;
+    return;
+  }
+
+  if (command === 'web') {
+    const app = createApp({ logger: new Logger({ json: values.json }) });
+    app.start(Number(values.port || 3000), values.host || '127.0.0.1');
+    const shutdown = () => { app.stop(); process.exit(0); };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
     return;
   }
 
