@@ -45,3 +45,9 @@
 {"ts":"2026-12-11T10:14:41.817Z","runId":"run-2435964d","stage":"plan","type":"complete","source":"heuristic","count":1,"planId":"plan-1796984080486"}
 {"ts":"2026-12-11T10:14:41.818Z","runId":"run-2435964d","stage":"schedule","type":"complete","count":0,"scheduledAt":[]}
 {"ts":"2026-12-11T10:14:41.820Z","runId":"run-2435964d","stage":"pipeline","type":"complete","ok":true,"published":0}
+{"ts":"2026-12-11T10:33:42.308Z","runId":"run-84a7b6c5","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-11T10:33:45.918Z","runId":"run-84a7b6c5","stage":"research","type":"complete","count":30,"stats":{"sources":5,"failed":[],"raw":79}}
+{"ts":"2026-12-11T10:33:45.933Z","runId":"run-84a7b6c5","stage":"plan","type":"complete","source":"heuristic","count":2,"planId":"plan-1796985222306"}
+{"ts":"2026-12-11T10:33:45.961Z","runId":"run-84a7b6c5","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T10:33:00.000Z"]}
+{"ts":"2026-12-11T10:33:49.889Z","runId":"run-84a7b6c5","stage":"publish","type":"failure","id":"it-9dd07ba5d2","platform":"wechat","url":null,"error":"✗ ❌ 微信公众号: 微信公众号凭证未配置。请运行: content-publisher config set wechat.appid <APPID>\n✗ 💥 全部发布失败\n"}
+{"ts":"2026-12-11T10:33:49.891Z","runId":"run-84a7b6c5","stage":"pipeline","type":"complete","ok":false,"published":1}
