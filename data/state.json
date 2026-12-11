@@ -1,7 +1,7 @@
 {
   "version": 1,
   "createdAt": "2026-12-11T13:42:37.626Z",
-  "lastRun": "2026-12-11T13:42:37.622Z",
+  "lastRun": "2026-12-11T13:52:50.176Z",
   "seen": {
     "b5c96bcde09818bb": "2026-12-11T13:42:42.255Z",
     "4965248e466eb82e": "2026-12-11T13:42:42.256Z",
@@ -32,11 +32,55 @@
     "69aa26561961e604": "2026-12-11T13:42:42.272Z",
     "347badec9817859f": "2026-12-11T13:42:42.272Z",
     "cd2f0dea2e009848": "2026-12-11T13:42:42.273Z",
-    "536bf509b74e2ac0": "2026-12-11T13:42:42.274Z"
+    "536bf509b74e2ac0": "2026-12-11T13:42:42.274Z",
+    "ea814783fa066dea": "2026-12-11T13:52:56.451Z",
+    "580a2c722a6daf0c": "2026-12-11T13:52:56.452Z",
+    "4f9fd27e4606f2ba": "2026-12-11T13:52:56.454Z",
+    "7c26dd86384421cd": "2026-12-11T13:52:56.455Z",
+    "46302ee61847d3ce": "2026-12-11T13:52:56.457Z",
+    "7fed73a3b5e8b74f": "2026-12-11T13:52:56.458Z",
+    "002370e432c6e051": "2026-12-11T13:52:56.462Z",
+    "20d51b9afe76e953": "2026-12-11T13:52:56.463Z",
+    "d7c10c58f10242ff": "2026-12-11T13:52:56.464Z",
+    "e507c35a58dd7045": "2026-12-11T13:52:56.465Z",
+    "46e688e173cda861": "2026-12-11T13:52:56.465Z",
+    "8536ac833e8fa37a": "2026-12-11T13:52:56.466Z",
+    "4b6c8f007b2bedb1": "2026-12-11T13:52:56.466Z",
+    "c774ff3c5fed8cca": "2026-12-11T13:52:56.467Z",
+    "ff5f3254b90906fd": "2026-12-11T13:52:56.468Z"
   },
-  "published": [],
+  "published": [
+    {
+      "ts": "2026-12-11T13:53:06.361Z",
+      "id": "it-f71069d391",
+      "title": "Agent落地难，最后一公里到底卡在哪里｜Agentic AI",
+      "platform": "wechat",
+      "angle": "bridge",
+      "format": "opinion",
+      "topic": "Agentic AI",
+      "twinScore": 0.91,
+      "url": null,
+      "article": "/Users/zhoupeng/actions-runner/_work/signal-twin/signal-twin/data/articles/it-f71069d391.md",
+      "ok": true,
+      "dryRun": false,
+      "validation": {
+        "ok": true,
+        "issues": [],
+        "warnings": []
+      },
+      "planId": "plan-1796997170176"
+    }
+  ],
   "interactions": [],
-  "daily": {},
+  "daily": {
+    "2026-12-11": {
+      "posts": {
+        "wechat": 1
+      },
+      "interactions": 0,
+      "actions": 1
+    }
+  },
   "followers": [],
   "currentFollowers": {},
   "feedback": {

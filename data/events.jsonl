@@ -4,3 +4,9 @@
 {"ts":"2026-12-11T13:42:42.432Z","runId":"run-6ddfc8df","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T13:42:00.000Z"]}
 {"ts":"2026-12-11T13:42:51.967Z","runId":"run-6ddfc8df","stage":"publish","type":"failure","id":"it-d0056eb0ab","platform":"wechat","url":null,"error":"✗ ❌ 微信公众号: 发布微信公众号文章必须提供封面图（thumb_media_id），请使用 --cover 指定封面图片\n✗ 💥 全部发布失败\n"}
 {"ts":"2026-12-11T13:42:51.970Z","runId":"run-6ddfc8df","stage":"pipeline","type":"complete","ok":false,"published":1}
+{"ts":"2026-12-11T13:52:50.182Z","runId":"run-413e934c","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-11T13:52:56.441Z","runId":"run-413e934c","stage":"research","type":"complete","count":30,"stats":{"sources":5,"failed":[],"raw":79}}
+{"ts":"2026-12-11T13:52:56.473Z","runId":"run-413e934c","stage":"plan","type":"complete","source":"heuristic","count":2,"planId":"plan-1796997170176"}
+{"ts":"2026-12-11T13:52:56.633Z","runId":"run-413e934c","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T13:52:00.000Z"]}
+{"ts":"2026-12-11T13:53:06.362Z","runId":"run-413e934c","stage":"publish","type":"success","id":"it-f71069d391","platform":"wechat","url":null,"error":null}
+{"ts":"2026-12-11T13:53:06.366Z","runId":"run-413e934c","stage":"pipeline","type":"complete","ok":true,"published":1}
