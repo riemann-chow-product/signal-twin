@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.14
+
+- Skipped `actions/setup-node` on self-hosted macOS runners: the step hung 26+ minutes downloading Node from nodejs.org (China network) and the 30-min job timeout cancelled run #48784599988. Self-hosted macOS now uses the system Node (>= 18, resolved via the Extend PATH step); hosted Linux runners still pin Node 22.
+- WeChat drafts no longer fail on a missing cover (`必须提供封面图 thumb_media_id`): `apply-action-task.js` now resolves the first existing cover among the configured path, `assets/cover.jpg` and `assets/cover.png`, and generates a dependency-free placeholder (`scripts/generate-fallback-cover.js`, 1200x511 = WeChat's 2.35:1 ratio) when none exists. A real cover can still be provided via the `COVER_JPG_B64` secret or a local `assets/cover.jpg`.
+
 ## 0.3.13
 
 - `auto-publish.yml` now accepts a `runner` workflow_dispatch input (default `ubuntu-latest`) and computes `runs-on` from it (`inputs.runner || client_payload.runner || 'ubuntu-latest'`), so dispatched tasks can land on the local self-hosted runner whose IP is in WeChat's whitelist.

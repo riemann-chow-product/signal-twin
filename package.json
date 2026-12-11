@@ -1,6 +1,6 @@
 {
   "name": "signal-twin",
-  "version": "0.3.13",
+  "version": "0.3.14",
   "description": "Autonomous personal media agent: research, plan, schedule, publish and validate with a digital twin of your taste.",
   "main": "src/index.js",
   "bin": {

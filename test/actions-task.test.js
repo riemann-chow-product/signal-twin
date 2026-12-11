@@ -61,6 +61,32 @@ test('applyTask rejects unsupported platforms and bad numbers', () => {
   assert.throws(() => applyTask(base, { TASK_TARGET_GAIN: 'many' }), /must be a number/);
 });
 
+test('pickCoverPath resolves the first existing cover candidate', () => {
+  const { pickCoverPath } = require('../scripts/apply-action-task');
+  const exists = (candidate) => candidate === './assets/cover.png';
+  assert.equal(
+    pickCoverPath(['./assets/cover.jpg', './assets/cover.png'], exists),
+    './assets/cover.png',
+    'falls through to the png when the jpg is missing',
+  );
+  assert.equal(
+    pickCoverPath(['./assets/cover.jpg'], exists),
+    null,
+    'returns null when nothing exists',
+  );
+});
+
+test('the fallback cover is a real 1200x511 PNG for wechat thumbs', () => {
+  const { renderCoverPNG } = require('../scripts/generate-fallback-cover');
+  const png = renderCoverPNG();
+  // PNG magic bytes
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  // IHDR width/height right after the first chunk header (bytes 16..24)
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 511, 'wechat cover ratio 2.35:1');
+  assert.ok(png.length > 10 * 1024, 'not an empty image');
+});
+
 test('task brief steers both model prompt and deterministic plan', () => {
   const config = applyTask(base, { TASK_BRIEF: '重点讨论 Agent 的评测方法' });
   const signals = [{

@@ -87,19 +87,48 @@ function applyTask(config, env = process.env) {
   return next;
 }
 
+/**
+ * Pick the first cover candidate that actually exists on disk. WeChat drafts
+ * require a thumb_media_id, so a missing cover file would fail the whole run.
+ */
+function pickCoverPath(candidates, exists = fs.existsSync) {
+  for (const candidate of candidates) {
+    if (candidate && exists(candidate)) return candidate;
+  }
+  return null;
+}
+
 function main() {
   const configPath = path.resolve(process.env.TASK_CONFIG || './config/user.json');
   const config = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
   const updated = applyTask(config, process.env);
+
+  // Resolve a usable cover: configured file -> secret-decoded jpg -> png
+  // fallback -> generated placeholder. Everything is relative to the repo cwd.
+  let cover = pickCoverPath([
+    updated.publishing?.cover,
+    './assets/cover.jpg',
+    './assets/cover.png',
+  ]);
+  let coverSource = cover ? 'existing' : 'generated';
+  if (!cover) {
+    const generated = require('./generate-fallback-cover')
+      .writeFallbackCover(path.join('assets', 'cover.png'));
+    cover = `./${path.relative(process.cwd(), generated)}`;
+  }
+  updated.publishing = updated.publishing || {};
+  updated.publishing.cover = cover;
+
   fs.writeFileSync(configPath, `${JSON.stringify(updated, null, 2)}\n`);
   process.stdout.write([
     `Task applied to ${configPath}`,
     `brief=${updated.runtime.brief || '(none)'}`,
     `posts=${updated.goals.postsPerDay} platforms=${updated.goals.platforms.join(',')}`,
     `dryRun=${updated.safety.dryRun} targetGain=${updated.goals.followers.targetGain}`,
+    `cover=${cover} (${coverSource})`,
   ].join('\n') + '\n');
 }
 
 if (require.main === module) main();
 
-module.exports = { applyTask };
+module.exports = { applyTask, pickCoverPath };
