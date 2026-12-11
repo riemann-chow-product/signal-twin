@@ -28,7 +28,7 @@ async function api(path, options = {}) {
 function toast(message, kind = 'ok') {
   const element = $('#toast');
   element.textContent = message;
-  element.style.background = kind === 'bad' ? '#b91c1c' : (kind === 'warn' ? '#b45309' : '#111827');
+  element.style.borderLeftColor = kind === 'bad' ? 'var(--bad)' : (kind === 'warn' ? 'var(--warn)' : 'var(--accent)');
   element.classList.remove('hidden');
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => element.classList.add('hidden'), 4000);
@@ -41,18 +41,19 @@ function showModal(title, text) {
 }
 
 const VIEW_TITLES = {
-  overview: ['总览', '你的智能体现在在做什么'],
-  settings: ['人设与目标', '告诉它你是谁、关注什么、要达成什么'],
-  pipeline: ['编排流水线', '从研究到反馈的完整链路'],
-  schedule: ['定时调度', '让它在你指定的时间自己运行'],
-  content: ['内容与日报', '查看生成的文章和每日报告'],
-  logs: ['运行日志', '每一步都留痕'],
+  overview: ['OVERVIEW', '总览', '一眼看清智能体在做什么'],
+  pipeline: ['PIPELINE', '编排流水线', '从研究到反馈的完整链路'],
+  settings: ['IDENTITY & GOALS', '人设与目标', '告诉它你是谁、关注什么、要达成什么'],
+  schedule: ['SCHEDULER', '定时调度', '让它在你指定的时间自己运行'],
+  content: ['ARCHIVE', '内容与日报', '查看生成的文章和每日报告'],
+  logs: ['EVENT LOG', '运行日志', '每一步都留痕'],
 };
 
 function setView(name) {
   $$('.nav-item').forEach((item) => item.classList.toggle('active', item.dataset.view === name));
   $$('.view').forEach((view) => view.classList.toggle('active', view.id === `view-${name}`));
-  const [title, subtitle] = VIEW_TITLES[name] || ['', ''];
+  const [crumb, title, subtitle] = VIEW_TITLES[name] || ['', '', ''];
+  $('#viewCrumb').textContent = crumb;
   $('#viewTitle').textContent = title;
   $('#viewSubtitle').textContent = subtitle;
   if (name === 'logs') loadEvents();
@@ -60,39 +61,72 @@ function setView(name) {
   if (name === 'schedule') loadJobs();
 }
 
+function renderFlow(target, run, compact = false) {
+  const stages = ['research', 'plan', 'schedule', 'publish', 'validate', 'interact'];
+  const labels = { research: '研究', plan: '规划', schedule: '调度', publish: '发布', validate: '验证', interact: '互动' };
+  const codes = { research: 'RESEARCH', plan: 'PLAN', schedule: 'SCHEDULE', publish: 'PUBLISH', validate: 'VALIDATE', interact: 'FEEDBACK' };
+  target.innerHTML = stages.map((stage, index) => {
+    const hasValue = run && run[stage] !== undefined && run[stage] !== null;
+    const cls = hasValue ? (index === 0 && run.status === 'error' ? 'active' : 'done') : '';
+    const detail = hasValue ? `${run[stage]} ${stage === 'research' ? '条' : stage === 'plan' ? '个' : '项'}` : 'IDLE';
+    if (compact) {
+      return `<div class="signal-node ${cls}"><div class="dot"></div><div class="name">${codes[stage]}</div><div class="detail">${detail}</div></div>`;
+    }
+    return `<div class="stage ${cls}"><div class="dot"></div><div class="name">${labels[stage]}</div><div class="detail">${detail}</div></div>`;
+  }).join('');
+}
+
 function renderOverview(data) {
   const p = data.progress;
   const f = p.followers;
   const ratio = Math.min(100, Math.max(0, f.ratio * 100));
   const statusClass = f.status === 'on-track' ? 'ok' : f.status === 'off-track' ? 'bad' : 'warn';
+  const statusText = { 'on-track': 'ON TRACK', 'at-risk': 'AT RISK', 'off-track': 'OFF TRACK' }[f.status] || 'ON TRACK';
+
+  const heroDot = $('#heroStatusDot');
+  $('#heroStatus').textContent = data.paused ? 'PAUSED' : 'ONLINE';
+  heroDot.classList.toggle('warn', Boolean(data.paused));
+
   $('#statCards').innerHTML = [
-    `<div class="stat ${statusClass}"><div class="label">粉丝进度</div><div class="value">${esc(f.current)}<span style="font-size:14px;color:var(--muted)"> / ${esc(f.targetCount)}</span></div><div class="sub">还需 ${Math.max(0, f.targetCount - f.current)} · ${esc(f.status)}</div><div class="bar"><i style="width:${ratio}%"></i></div></div>`,
-    `<div class="stat"><div class="label">今日发文</div><div class="value">${esc(p.posts.today)}<span style="font-size:14px;color:var(--muted)"> / ${esc(p.posts.goal)}</span></div><div class="sub">累计 ${esc(data.totalPublished)} 篇</div></div>`,
-    `<div class="stat"><div class="label">今日互动</div><div class="value">${esc(p.interactions.today)}<span style="font-size:14px;color:var(--muted)"> / ${esc(p.interactions.goal)}</span></div><div class="sub">累计 ${esc(data.totalInteractions)} 次</div></div>`,
-    `<div class="stat ${data.paused ? 'warn' : ''}"><div class="label">运行状态</div><div class="value" style="font-size:18px">${data.paused ? '已暂停' : '运行中'}</div><div class="sub">${data.lastRun ? `上次运行 ${esc(data.lastRun.slice(0, 16).replace('T', ' '))}` : '尚未运行'}</div></div>`,
+    `<div class="stat ${statusClass}"><div class="label">FOLLOWERS</div><div class="value">${esc(f.current)}<small> / ${esc(f.targetCount)}</small></div><div class="sub">${statusText} · 还需 ${Math.max(0, f.targetCount - f.current)}</div><div class="bar"><i style="width:${ratio}%"></i></div></div>`,
+    `<div class="stat"><div class="label">POSTS TODAY</div><div class="value">${esc(p.posts.today)}<small> / ${esc(p.posts.goal)}</small></div><div class="sub">累计 ${esc(data.totalPublished)} 篇已生成</div></div>`,
+    `<div class="stat"><div class="label">INTERACTIONS</div><div class="value">${esc(p.interactions.today)}<small> / ${esc(p.interactions.goal)}</small></div><div class="sub">累计 ${esc(data.totalInteractions)} 次</div></div>`,
+    `<div class="stat ${data.paused ? 'warn' : ''}"><div class="label">AGENT STATE</div><div class="value" style="font-size:17px">${data.paused ? 'PAUSED' : 'RUNNING'}</div><div class="sub">${data.lastRun ? `LAST RUN ${esc(String(data.lastRun).slice(5, 16).replace('T', ' '))}` : 'NO RUN YET'}</div></div>`,
+  ].join('');
+
+  $('#goalStatus').textContent = statusText;
+  $('#goalPanel').innerHTML = [
+    `<div class="goal-line"><span class="key">TARGET GAIN</span><span class="val">+${esc(f.targetGain)} / ${esc(f.deadlineDays)}d</span></div>`,
+    `<div class="goal-line"><span class="key">REQUIRED / DAY</span><span class="val">${esc(f.requiredPerDay)}</span></div>`,
+    `<div class="goal-line"><span class="key">ACTUAL / DAY</span><span class="val">${esc(f.actualPerDay)}</span></div>`,
+    `<div class="goal-line"><span class="key">PROJECTED</span><span class="val">${esc(f.projected)} (${Math.round(ratio)}%)</span></div>`,
   ].join('');
 
   const run = data.latestRun;
-  const stages = ['research', 'plan', 'schedule', 'publish', 'validate', 'interact'];
-  $('#pipelineFlow').innerHTML = stages.map((stage, index) => {
-    const hasValue = run && run[stage] !== undefined && run[stage] !== null;
-    const cls = hasValue ? (index === 0 && run.status === 'error' ? 'active' : 'done') : '';
-    const label = { research: '研究', plan: '规划', schedule: '调度', publish: '发布', validate: '验证', interact: '互动' }[stage];
-    const detail = hasValue ? `${run[stage]} ${stage === 'research' ? '条' : stage === 'plan' ? '个' : '项'}` : '待运行';
-    return `<div class="stage ${cls}"><div class="dot"></div><div class="name">${label}</div><div class="detail">${detail}</div></div>`;
-  }).join('');
+  renderFlow($('#overviewFlow'), run, true);
+  renderFlow($('#pipelineFlow'), run, false);
 
   $('#chkPause').checked = Boolean(data.paused);
   $('#configPath').textContent = data.configPath || '';
   const health = $('#healthText');
-  health.textContent = data.paused ? '已暂停' : '在线';
-  $('#healthDot').style.background = data.paused ? '#f59e0b' : '#22c55e';
+  health.textContent = data.paused ? 'PAUSED' : 'ONLINE';
+  $('#healthDot').classList.toggle('warn', Boolean(data.paused));
+
+  $('#lastRunTime').textContent = run ? String(run.startedAt).slice(11, 19) : '—';
+  $('#lastRunPanel').innerHTML = run
+    ? `<div class="run-summary">
+        <div>ID <b>${esc(run.id)}</b> · ${esc(run.status)} · ${esc(run.source)}</div>
+        <div>SIGNALS <b>${esc(run.research ?? 0)}</b> · TOPICS <b>${esc(run.plan ?? 0)}</b> · POSTS <b>${esc(run.published ?? 0)}</b></div>
+        ${run.error ? `<div class="err">ERR ${esc(run.error)}</div>` : ''}
+        ${run.report ? `<div>REPORT <b>${esc(String(run.report).split('/').pop())}</b></div>` : ''}
+      </div>`
+    : '<div class="empty">NO RUN RECORDED</div>';
 
   if (run) {
     $('#runProgress').innerHTML = [
-      `<div>最近一次：<strong>${esc(run.id)}</strong> · ${esc(run.status)} · ${esc(run.source)}</div>`,
+      `<div>最近一次：<b>${esc(run.id)}</b> · ${esc(run.status)} · ${esc(run.source)}</div>`,
       `<div>${run.research !== undefined ? `研究 ${run.research} 条 · ` : ''}${run.plan !== undefined ? `规划 ${run.plan} 个 · ` : ''}${run.published !== undefined ? `发布 ${run.published} 篇` : ''}</div>`,
-      run.error ? `<div style="color:var(--bad)">${esc(run.error)}</div>` : '',
+      run.error ? `<div class="err">${esc(run.error)}</div>` : '',
       run.report ? `<div>报告：<code>${esc(run.report.split('/').pop())}</code></div>` : '',
     ].join('');
   }

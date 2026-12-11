@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Fixed dashboard navigation so each sidebar item shows only its own view.
+- Reworked the overview into an abstract telemetry view with a signal-flow visualization.
+- Restyled the console as a dark terminal-inspired geek dashboard, removed the narrow content cap and rebalanced spacing.
+- Added a simple signal-twin logo and renamed the brand display to SignalTwin.
+
 ## 0.3.0
 
 - Added a GitHub Actions workflow for hosted, scheduled and task-driven publishing.

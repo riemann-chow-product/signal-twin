@@ -109,5 +109,5 @@ test('web server API serves console data and manages jobs', async (t) => {
 
   const html = await fetch(`${base}/`);
   assert.equal(html.status, 200);
-  assert.match(await html.text(), /signal-twin 控制台/);
+  assert.match(await html.text(), /SignalTwin/);
 });

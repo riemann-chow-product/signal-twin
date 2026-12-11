@@ -3,36 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>signal-twin 控制台</title>
+  <title>SignalTwin // Console</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="app">
+  <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark">ST</div>
-        <div>
-          <strong>signal-twin</strong>
-          <span>平台智能体控制台</span>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img">
+            <rect x="1" y="1" width="30" height="30" rx="7" class="logo-frame"></rect>
+            <path d="M5 21c4 0 5-10 10-10s6 10 12 0" class="logo-wave"></path>
+            <circle cx="5" cy="21" r="2.2" class="logo-node"></circle>
+            <circle cx="27" cy="11" r="2.2" class="logo-node"></circle>
+            <path d="M16 4v24" class="logo-split"></path>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <strong>SignalTwin</strong>
+          <span>AUTONOMOUS CONTENT AGENT</span>
         </div>
       </div>
+
       <nav class="nav">
-        <button class="nav-item active" data-view="overview"><span>◫</span> 总览</button>
-        <button class="nav-item" data-view="settings"><span>◎</span> 人设与目标</button>
+        <div class="nav-group">SYSTEM</div>
+        <button class="nav-item active" data-view="overview"><span>◈</span> 总览</button>
         <button class="nav-item" data-view="pipeline"><span>⇄</span> 编排流水线</button>
+        <div class="nav-group">CONTROL</div>
+        <button class="nav-item" data-view="settings"><span>◎</span> 人设与目标</button>
         <button class="nav-item" data-view="schedule"><span>◷</span> 定时调度</button>
+        <div class="nav-group">ARCHIVE</div>
         <button class="nav-item" data-view="content"><span>▤</span> 内容与日报</button>
         <button class="nav-item" data-view="logs"><span>≡</span> 运行日志</button>
       </nav>
+
       <div class="sidebar-foot">
-        <div class="health"><i id="healthDot"></i><span id="healthText">连接中…</span></div>
-        <div class="muted" id="configPath">—</div>
+        <div class="health"><i id="healthDot"></i><span id="healthText">CONNECTING…</span></div>
+        <div class="muted path" id="configPath">—</div>
+        <div class="version">v0.3.1 // LOCAL</div>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <div>
+        <div class="topbar-copy">
+          <div class="crumb">SIGNALTWIN <span class="slash">/</span> <span id="viewCrumb">OVERVIEW</span></div>
           <h1 id="viewTitle">总览</h1>
           <p id="viewSubtitle">一眼看清智能体在做什么</p>
         </div>
@@ -46,10 +61,25 @@
       </header>
 
       <section class="view active" id="view-overview">
+        <div class="telemetry">
+          <div class="telemetry-copy">
+            <div class="eyebrow">SYSTEM // TELEMETRY</div>
+            <div class="hero-status"><i id="heroStatusDot" class="pulse-dot"></i><span id="heroStatus">ONLINE</span></div>
+            <p class="hero-line">把信号变成判断，把判断变成内容。</p>
+            <div class="hero-meta"><span>AGENT: <b>SignalTwin</b></span><span>MODE: <b>AUTONOMOUS</b></span></div>
+          </div>
+          <div class="orb" aria-hidden="true">
+            <span class="ring ring-a"></span><span class="ring ring-b"></span><span class="ring ring-c"></span>
+            <span class="core">ST</span>
+            <span class="sat sat-a"></span><span class="sat sat-b"></span><span class="sat sat-c"></span>
+          </div>
+        </div>
+
         <div class="stats" id="statCards"></div>
+
         <div class="grid two">
           <div class="card">
-            <div class="card-head"><h2>目标进度</h2><span class="badge" id="goalStatus">—</span></div>
+            <div class="card-head"><h2>目标矢量</h2><span class="badge" id="goalStatus">—</span></div>
             <div id="goalPanel"></div>
             <form class="inline-form" id="metricsForm">
               <input type="number" id="metricFollowers" placeholder="当前粉丝数" required>
@@ -62,13 +92,37 @@
             <div id="lastRunPanel"></div>
           </div>
         </div>
+
         <div class="card">
-          <div class="card-head"><h2>快速提示</h2></div>
-          <ul class="tips">
-            <li>这里改的是本地 <code>config/user.json</code>，不会提交到 GitHub。</li>
-            <li>演练只生成文章，不会调用发布器；正式运行才会调用 <code>content-publisher</code>。</li>
-            <li>微信公众号进草稿箱，X 会直接发布。</li>
-          </ul>
+          <div class="card-head"><h2>信号流</h2><span class="muted">RESEARCH → PLAN → SCHEDULE → PUBLISH → VALIDATE → FEEDBACK</span></div>
+          <div id="overviewFlow" class="signal-flow"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-pipeline">
+        <div class="card">
+          <div class="card-head"><h2>流水线视图</h2><span class="muted">研究 → 规划 → 调度 → 发布 → 验证 → 反馈</span></div>
+          <div id="pipelineFlow" class="pipeline-flow"></div>
+        </div>
+        <div class="grid two">
+          <div class="card"><h2>它是怎么工作的</h2>
+            <ol class="explain">
+              <li><strong>研究</strong>：抓 RSS / HN / GitHub / X，去重并按你的品味打分。</li>
+              <li><strong>规划</strong>：用模型或确定性模板生成候选选题。</li>
+              <li><strong>调度</strong>：按每日配额、静默时段和间隔排时间槽。</li>
+              <li><strong>发布</strong>：生成文章并交给 content-publisher。</li>
+              <li><strong>验证</strong>：检查文章规范，记录结果与粉丝目标。</li>
+              <li><strong>反馈</strong>：录入真实数据，反向调整主题与体裁权重。</li>
+            </ol>
+          </div>
+          <div class="card"><h2>手动控制</h2>
+            <p class="muted">演练不会调用发布器；正式运行按当前配置执行。运行中会显示进度，完成后自动刷新。</p>
+            <div class="actions-row">
+              <button class="btn ghost" id="btnDryRun2">演练一次</button>
+              <button class="btn primary" id="btnRun2">立即运行</button>
+            </div>
+            <div id="runProgress" class="run-progress"></div>
+          </div>
         </div>
       </section>
 
@@ -141,32 +195,6 @@
         </details>
 
         <div class="save-bar"><button class="btn primary" id="btnSaveConfig">保存配置</button><span id="saveHint" class="muted"></span></div>
-      </section>
-
-      <section class="view" id="view-pipeline">
-        <div class="card">
-          <div class="card-head"><h2>流水线视图</h2><span class="muted">研究 → 规划 → 调度 → 发布 → 验证 → 反馈</span></div>
-          <div id="pipelineFlow" class="pipeline-flow"></div>
-        </div>
-        <div class="grid two">
-          <div class="card"><h2>它是怎么工作的</h2>
-            <ol class="explain">
-              <li><strong>研究</strong>：抓 RSS / HN / GitHub / X，去重并按你的品味打分。</li>
-              <li><strong>规划</strong>：用模型或确定性模板生成候选选题。</li>
-              <li><strong>调度</strong>：按每日配额、静默时段和间隔排时间槽。</li>
-              <li><strong>发布</strong>：生成文章并交给 content-publisher。</li>
-              <li><strong>验证</strong>：检查文章规范，记录结果与粉丝目标。</li>
-            </ol>
-          </div>
-          <div class="card"><h2>手动控制</h2>
-            <p class="muted">演练不会调用发布器；正式运行按当前配置执行。运行中会显示进度，完成后自动刷新。</p>
-            <div class="actions-row">
-              <button class="btn ghost" id="btnDryRun2">演练一次</button>
-              <button class="btn primary" id="btnRun2">立即运行</button>
-            </div>
-            <div id="runProgress" class="run-progress"></div>
-          </div>
-        </div>
       </section>
 
       <section class="view" id="view-schedule">
