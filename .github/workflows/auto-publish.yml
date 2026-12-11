@@ -82,7 +82,12 @@ jobs:
             fi
           done
 
+      # Hosted runners have no preinstalled Node, so set it up there.
+      # On a self-hosted macOS runner, downloading Node from nodejs.org is too
+      # slow (it hung 26+ minutes and hit the job timeout); that machine already
+      # has Node >= 18 on PATH (via the Extend PATH step), so skip setup entirely.
       - name: Set up Node
+        if: runner.os == 'Linux'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
