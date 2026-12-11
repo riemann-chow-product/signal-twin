@@ -85,9 +85,9 @@ gh workflow run auto-publish.yml \
 
 > GitHub Pages 不能运行这个 Node 应用；Pages 只适合托管静态页面，执行必须放在 Actions（或自托管 runner / 云主机）。
 
-## 公开的 Pages 任务页
+## Pages 首页与任务页
 
-[`site/`](./site/index.html) 里有一个静态任务页，可以部署到 GitHub Pages。它不保存任何凭证：表单会生成预填好的 GitHub Issue，由 Issue 触发的工作流解析任务并运行流水线。配置 `TASK_ALLOWED_USERS` secret 即可控制谁能真正发起任务；未授权用户提交后会自动收到忽略评论。
+仓库根目录的 [`index.html`](./index.html) 是 `https://signal-twin.riemann-chow.cn/` 的静态控制台风格首页；[`site/`](./site/index.html) 里是静态任务页。它不保存任何凭证：表单会生成预填好的 GitHub Issue，由 Issue 触发的工作流解析任务并运行流水线。配置 `TASK_ALLOWED_USERS` secret 即可控制谁能真正发起任务；未授权用户提交后会自动收到忽略评论。
 
 在仓库设置里把 Pages 的 Source 选为 **GitHub Actions** 即可部署。完整步骤见 [`docs/task-page.md`](./docs/task-page.md)。原有的手动、命令行、API 和定时触发方式保持不变。
 

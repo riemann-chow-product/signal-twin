@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.4
+
+- Added a root `index.html` so the custom domain shows a SignalTwin dashboard-style homepage instead of the rendered README.
+- Kept the static task console available at `/site/` and linked it from the homepage.
+- Updated the Pages deploy workflow to package the homepage, task console, docs and stylesheet together.
+
 ## 0.3.3
 
 - Added a static GitHub Pages task console that submits tasks through prefilled GitHub Issues.

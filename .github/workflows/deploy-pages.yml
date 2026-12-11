@@ -4,7 +4,11 @@ on:
   push:
     branches: [main]
     paths:
+      - "index.html"
       - "site/**"
+      - "web/public/style.css"
+      - "README*.md"
+      - "docs/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -30,10 +34,20 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Build Pages site
+        run: |
+          set -euo pipefail
+          mkdir -p _site/site _site/web/public _site/docs
+          cp index.html README.md README.zh-CN.md CNAME _site/
+          cp -R site/. _site/site/
+          cp web/public/style.css _site/web/public/
+          cp -R docs/. _site/docs/
+          touch _site/.nojekyll
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment

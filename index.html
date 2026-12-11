@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SignalTwin // Console</title>
+  <link rel="stylesheet" href="./web/public/style.css">
+  <style>
+    .home-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .home-actions .btn { text-decoration: none; display: inline-flex; align-items: center; }
+    .static-note { margin-top: 12px; padding: 9px 12px; border: 1px solid rgba(251,191,36,.25); background: rgba(251,191,36,.06); color: #d9c48c; border-radius: 5px; font-family: var(--mono); font-size: 11px; }
+    .signal-flow { margin-top: 4px; }
+    .footer-link { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img">
+            <rect x="1" y="1" width="30" height="30" rx="7" class="logo-frame"></rect>
+            <path d="M5 21c4 0 5-10 10-10s6 10 12 0" class="logo-wave"></path>
+            <circle cx="5" cy="21" r="2.2" class="logo-node"></circle>
+            <circle cx="27" cy="11" r="2.2" class="logo-node"></circle>
+            <path d="M16 4v24" class="logo-split"></path>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <strong>SignalTwin</strong>
+          <span>AUTONOMOUS CONTENT AGENT</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-group">SYSTEM</div>
+        <a class="nav-item active" href="./"><span>◈</span> 总览</a>
+        <a class="nav-item" href="#pipeline"><span>⇄</span> 编排流水线</a>
+        <div class="nav-group">CONTROL</div>
+        <a class="nav-item" href="./site/"><span>◎</span> 提交任务</a>
+        <a class="nav-item" href="./site/"><span>◷</span> 定时调度</a>
+        <div class="nav-group">ARCHIVE</div>
+        <a class="nav-item" href="./README.md"><span>▤</span> 文档</a>
+        <a class="nav-item" href="https://github.com/riemann-chow-product/signal-twin"><span>≡</span> 源代码</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="health"><i></i><span>ONLINE</span></div>
+        <div class="muted path">STATIC PAGES MIRROR</div>
+        <div class="version">v0.3.4 // GITHUB PAGES</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-copy">
+          <div class="crumb">SIGNALTWIN <span class="slash">/</span> <span id="viewCrumb">OVERVIEW</span></div>
+          <h1 id="viewTitle">总览</h1>
+          <p id="viewSubtitle">一眼看清智能体在做什么</p>
+        </div>
+        <div class="top-actions home-actions">
+          <a class="btn ghost" href="./site/">任务页</a>
+          <a class="btn primary" href="./site/">提交任务</a>
+        </div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="telemetry">
+          <div class="telemetry-copy">
+            <div class="eyebrow">SYSTEM // TELEMETRY</div>
+            <div class="hero-status"><i class="pulse-dot"></i><span>ONLINE</span></div>
+            <p class="hero-line">把信号变成判断，把判断变成内容。</p>
+            <div class="hero-meta"><span>AGENT: <b>SignalTwin</b></span><span>MODE: <b>AUTONOMOUS</b></span></div>
+          </div>
+          <div class="orb" aria-hidden="true">
+            <span class="ring ring-a"></span><span class="ring ring-b"></span><span class="ring ring-c"></span>
+            <span class="core">ST</span>
+            <span class="sat sat-a"></span><span class="sat sat-b"></span><span class="sat sat-c"></span>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat bad">
+            <div class="label">FOLLOWERS</div>
+            <div class="value">0<small> / 500</small></div>
+            <div class="sub">OFF TRACK · 还需 500</div>
+            <div class="bar"><i style="width:0%"></i></div>
+          </div>
+          <div class="stat">
+            <div class="label">POSTS TODAY</div>
+            <div class="value">0<small> / 2</small></div>
+            <div class="sub">累计 0 篇已生成</div>
+          </div>
+          <div class="stat">
+            <div class="label">INTERACTIONS</div>
+            <div class="value">0<small> / 5</small></div>
+            <div class="sub">累计 0 次</div>
+          </div>
+          <div class="stat">
+            <div class="label">AGENT STATE</div>
+            <div class="value" style="font-size:17px">RUNNING</div>
+            <div class="sub">NO RUN YET</div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><h2>目标矢量</h2><span class="badge">OFF TRACK</span></div>
+            <div class="goal-line"><span class="key">TARGET GAIN</span><span class="val">+500 / 30d</span></div>
+            <div class="goal-line"><span class="key">REQUIRED / DAY</span><span class="val">16.67</span></div>
+            <div class="goal-line"><span class="key">ACTUAL / DAY</span><span class="val">0</span></div>
+            <div class="goal-line"><span class="key">PROJECTED</span><span class="val">0 (0%)</span></div>
+            <div class="static-note">这是静态首页预览。实时数据请打开本地控制台 <code>http://127.0.0.1:3000</code>。</div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>最近一次运行</h2><span class="muted">—</span></div>
+            <div class="empty">NO RUN RECORDED</div>
+          </div>
+        </div>
+
+        <div class="card" id="pipeline">
+          <div class="card-head"><h2>信号流</h2><span class="muted">RESEARCH → PLAN → SCHEDULE → PUBLISH → VALIDATE → FEEDBACK</span></div>
+          <div class="signal-flow">
+            <div class="signal-node"><div class="dot"></div><div class="name">RESEARCH</div><div class="detail">IDLE</div></div>
+            <div class="signal-node"><div class="dot"></div><div class="name">PLAN</div><div class="detail">IDLE</div></div>
+            <div class="signal-node"><div class="dot"></div><div class="name">SCHEDULE</div><div class="detail">IDLE</div></div>
+            <div class="signal-node"><div class="dot"></div><div class="name">PUBLISH</div><div class="detail">IDLE</div></div>
+            <div class="signal-node"><div class="dot"></div><div class="name">VALIDATE</div><div class="detail">IDLE</div></div>
+            <div class="signal-node"><div class="dot"></div><div class="name">FEEDBACK</div><div class="detail">IDLE</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>快速入口</h2></div>
+          <ul class="tips">
+            <li><a class="footer-link" href="./site/">提交一个新任务</a>：会打开 GitHub Issue 表单，提交后由 Actions 执行。</li>
+            <li><a class="footer-link" href="./README.md">查看英文文档</a> · <a class="footer-link" href="./README.zh-CN.md">中文文档</a></li>
+            <li>本地完整控制台：<code>node bin/signal-twin.js web --port 3000</code></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
