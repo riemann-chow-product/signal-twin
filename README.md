@@ -1,97 +1,99 @@
-# signal-twin
+# SignalTwin
 
-> 一个以「你」为中心的平台智能体：按人设、关注方向和欣赏的账号，自动完成 研究 → 规划 → 调度 → 发布 → 验证 → 反馈 闭环。
+[English](./README.md) | [简体中文](./README.zh-CN.md)
 
-它本身不重复造发布轮子：成稿交给 [`content-publisher`](https://github.com/riemann-chow-product/content-publisher) 发布到微信公众号、X、知乎等平台。
+> A persona-driven platform agent that runs the full loop — research → planning → scheduling → publishing → validation → feedback — around who you are, what you follow, and whose work you admire.
 
-## 它能做什么
+It does not reinvent publishing: finished articles are handed to [`content-publisher`](https://github.com/riemann-chow-product/content-publisher) for WeChat Official Accounts, X, Zhihu, and other platforms.
 
-- **数字孪生选题脑子**：把人设、关注方向、欣赏账号、历史互动反馈合成一份「品味画像」，对每条信号打分，而不是简单地追热点。
-- **目标驱动的排期**：把「30 天涨粉 500」「每天 2 条」「每天和 5 个大 V 互动」拆成日配额，并根据实际速度自动加压或降速。
-- **全自动管道**：一条命令跑完整链路；`serve` 模式常驻后按时间槽自动发布。
-- **可验证**：每篇文章在交给发布器前做规范检查（公众号引导图必须是第一张图、正文不要 H1、不要来源清单、封面不重复）；发布后记录 URL、结果与目标进度。
-- **反馈闭环**：录入粉丝数/互动数据后，主题、角度、体裁权重会被更新，下一次规划自动偏向被验证有效的内容。
-- **安全护栏**：默认 dry-run 可用、停止开关、日行动上限、静默时段、互动白名单、自动互动需要双重确认。
+## What it does
 
-## 架构
+- **A digital twin for topic selection.** It combines your persona, focus areas, admired accounts, and past engagement into a "taste profile", then scores every signal against it instead of blindly chasing trends.
+- **Goal-driven scheduling.** Targets such as "gain 500 followers in 30 days", "2 posts per day", or "interact with 5 big accounts daily" become daily quotas, with automatic pressure adjustment based on actual pace.
+- **A fully automated pipeline.** One command runs the whole chain; `serve` mode keeps it running and publishes on time slots.
+- **Built-in validation.** Before publishing, each article is checked against your rules (the WeChat follow image must be first, no H1 in the body, no source list, no repeated cover). URLs, results, and goal progress are recorded afterwards.
+- **A feedback loop.** Import follower and engagement data and topic / angle / format weights are updated so the next plan favours what is actually working.
+- **Safety rails.** Dry-run by default, a kill switch, daily action limits, quiet hours, interaction whitelists, and double confirmation for auto interaction.
+
+## Architecture
 
 ```
-   RSS / HN / GitHub / X  ──► 研究（去重、时效过滤）
+   RSS / HN / GitHub / X  ──► Research (dedupe, freshness filter)
                                    │
-   人设 + 关注方向 + 欣赏账号 ──► 品味打分（signal-twin）
+   Persona + focus + admired accounts ──► Taste scoring (SignalTwin)
                                    │
-   目标 + 历史表现 ──────────► 规划（LLM + 确定性兜底）
+   Goals + past performance ──────► Planning (LLM + deterministic fallback)
                                    │
-   日配额 + 静默时段 + 间隔 ──► 调度（时间槽）
+   Daily quota + quiet hours ─────► Scheduling (time slots)
                                    │
-   Markdown 成稿 ────────────► content-publisher publish --send
+   Markdown article ──────────────► content-publisher publish --send
                                    │
-   URL / 文章规范 / 粉丝数 ────► 验证 + 反馈权重
+   URL / article QA / followers ──► Validation + feedback weights
 ```
 
-## 快速开始
+## Quick start
 
 ```bash
 git clone https://github.com/riemann-chow-product/signal-twin.git
 cd signal-twin
-node bin/signal-twin.js init          # 生成 config/user.json
+node bin/signal-twin.js init          # write config/user.json
 mkdir -p assets
-# 把你的公众号引导图（深蓝底 + 二维码）放到 assets/wechat-follow.png
-node bin/signal-twin.js doctor        # 检查环境与凭证
+# put your WeChat follow image (dark blue + QR code) at assets/wechat-follow.png
+node bin/signal-twin.js doctor        # check environment and credentials
 
-# 先演练：只生成文章，不调用发布器
+# dry-run first: generate articles without calling the publisher
 node bin/signal-twin.js run --once --dry-run
 
-# 确认无误后实发
+# publish for real once everything looks right
 node bin/signal-twin.js run --once
 ```
 
-`content-publisher` 需要另行安装并配置好平台凭证（见其 README）。`doctor` 会检查 CLI 是否可用。若没有配置模型 API Key，规划阶段会使用确定性兜底策略，管道依然可运行。
+`content-publisher` must be installed separately with platform credentials configured (see its README). `doctor` checks whether the CLI is available. Without a model API key, planning falls back to a deterministic strategy and the pipeline still runs.
 
-## Web 控制台
+## Web console
 
-不用记命令，在浏览器里管理全部流程：
+Manage the whole flow in a browser instead of memorising commands:
 
 ```bash
 node bin/signal-twin.js web --port 3000
-# 打开 http://127.0.0.1:3000
+# open http://127.0.0.1:3000
 ```
 
-控制台包含：
+The console includes:
 
-- **总览**：粉丝/发文/互动进度、最近一次运行、暂停开关、数据回填；
-- **人设与目标**：表单编辑人设、关注方向、欣赏账号、涨粉目标、平台、静默时段；
-- **编排流水线**：研究 → 规划 → 调度 → 发布 → 验证 → 互动的可视化状态，手动触发演练/正式运行；
-- **定时调度**：添加 cron 或一次性任务（例如 `0 8 * * *` 每天 08:00），任务持久化在 `data/web/jobs.json`；
-- **内容与日报**：浏览生成的文章和每日 Markdown 报告；
-- **运行日志**：按阶段过滤 JSONL 事件。
+- **Overview**: follower / post / interaction progress, last run, pause switch, and data import;
+- **Identity & Goals**: forms for persona, focus areas, admired accounts, follower goal, platforms, and quiet hours;
+- **Pipeline**: visual status for research → planning → scheduling → publishing → validation → interaction, with manual dry-run / live run controls;
+- **Scheduler**: cron or one-off jobs (for example `0 8 * * *` for 08:00 daily), persisted in `data/web/jobs.json`;
+- **Content & Reports**: generated articles and daily Markdown reports;
+- **Event Log**: JSONL events filtered by stage.
 
-服务默认只监听 `127.0.0.1`，不暴露到公网；暂停时新建 `data/STOP`，控制台里也能一键切换。
+The server binds to `127.0.0.1` only and is not exposed publicly. Create `data/STOP` to pause everything, or toggle it in the console.
 
-## 在 GitHub 上给任务并自动发文
+## Give it tasks on GitHub and publish automatically
 
-不需要自己的电脑开机：GitHub Actions 负责执行整条流水线，你把任务、条数、平台、涨粉目标填进 Actions 表单即可；状态自动保存在仓库的 `state` 分支。
+Your computer does not need to stay on. GitHub Actions runs the pipeline; you submit a task, post count, platforms, and follower goal through the Actions form. State is saved to the repository's `state` branch.
 
 ```bash
-# 给一条任务（dry_run=true 先演练）
+# submit a task (dry_run=true generates articles without publishing)
 gh workflow run auto-publish.yml \
-  -f brief="围绕 MCP 安全边界写一条" \
+  -f brief="Write one post about MCP security boundaries" \
   -f posts=1 -f platforms=wechat,x -f dry_run=true
 ```
 
-内置定时为北京时间每天 08:00。首次使用需配置平台凭证等 Secrets，并注意公众号 API 的 IP 白名单与「只进草稿箱」限制。完整步骤见 [`docs/github-actions.md`](./docs/github-actions.md)。
+The built-in schedule runs daily at 08:00 Beijing time. First-time setup requires platform credentials as Secrets. Note the WeChat API IP allowlist and its draft-only behaviour. Full setup is in [`docs/github-actions.md`](./docs/github-actions.md) (Chinese).
 
-> GitHub Pages 不能运行这个 Node 应用；Pages 只适合托管静态页面，执行必须放在 Actions（或自托管 runner / 云主机）。
+> GitHub Pages cannot run this Node application. Pages can only host static files; execution must happen in Actions, a self-hosted runner, or a cloud host.
 
-## 配置
+## Configuration
 
-完整示例在 [`config/example.json`](./config/example.json)。最关键的三块：
+The full example is [`config/example.json`](./config/example.json). The three most important parts:
 
 ```json
 {
-  "persona": { "name": "RiemannChow", "voice": "…", "principles": ["…"], "forbidden": ["标题党"] },
+  "persona": { "name": "RiemannChow", "voice": "…", "principles": ["…"], "forbidden": ["clickbait"] },
   "focus": [{ "topic": "Agentic AI", "keywords": ["agent", "MCP"], "weight": 1.4 }],
-  "admiredAccounts": [{ "platform": "x", "handle": "your-favorite-account", "topics": ["架构"] }],
+  "admiredAccounts": [{ "platform": "x", "handle": "your-favorite-account", "topics": ["architecture"] }],
   "goals": {
     "followers": { "targetGain": 500, "deadlineDays": 30, "startCount": 0 },
     "postsPerDay": 2,
@@ -101,49 +103,49 @@ gh workflow run auto-publish.yml \
 }
 ```
 
-- **涨粉目标**：`targetGain` 是净增，`deadlineDays` 是期限。运行后会自动记录起始时间，用 `metrics import` 更新当前粉丝数即可看到「需要速度 / 实际速度 / 预计达成」。
-- **发文量**：`postsPerDay` 与 `publishing.maxPerDay` 取较小值，避免突发刷屏；`minIntervalMinutes` 和 `quietHours` 控制节奏。
-- **大 V 互动**：默认 `interaction.enabled=false`，且 `mode=manual` 只生成 Markdown 清单；要真调 X 写接口必须同时设置 `enabled=true`、`mode=auto`、`allowAutoInteract=true`，并只允许白名单账号，且不会发私信。
+- **Follower goal**: `targetGain` is net growth and `deadlineDays` is the deadline. The start time is recorded automatically; use `metrics import` to update the current count and see required pace, actual pace, and projection.
+- **Post volume**: the effective limit is the smaller of `postsPerDay` and `publishing.maxPerDay`. `minIntervalMinutes` and `quietHours` control the rhythm.
+- **Interactions**: `interaction.enabled=false` by default, and `mode=manual` only produces a Markdown checklist. Real X write actions require `enabled=true`, `mode=auto`, and `allowAutoInteract=true`, allow whitelisted accounts only, and never send DMs.
 
-## 命令
+## Commands
 
-| 命令 | 作用 |
+| Command | Purpose |
 | --- | --- |
-| `init` | 从示例配置生成 `config/user.json` |
-| `doctor` | 检查配置、发布器、模型、素材与安全开关 |
-| `run --once [--dry-run] [--json]` | 跑一次完整管道 |
-| `run --serve --interval 60` | 常驻运行，每 60 分钟检查一次 |
-| `research / plan / schedule [--json]` | 只跑前半段，便于调试 |
-| `interact [--dry-run] [--json]` | 只跑互动阶段 |
-| `validate [--days 7]` | 检查近期文章规范与目标进度 |
-| `metrics import --followers 1200 --platform x --likes 30` | 录入数据，驱动反馈闭环 |
-| `report / status [--json]` | 查看日报或机器可读状态 |
+| `init` | Generate `config/user.json` from the example |
+| `doctor` | Check config, publisher, model, assets, and safety switches |
+| `run --once [--dry-run] [--json]` | Run the full pipeline once |
+| `run --serve --interval 60` | Run continuously, checking every 60 minutes |
+| `research / plan / schedule [--json]` | Run only the first half of the pipeline for debugging |
+| `interact [--dry-run] [--json]` | Run only the interaction stage |
+| `validate [--days 7]` | Check recent article rules and goal progress |
+| `metrics import --followers 1200 --platform x --likes 30` | Import data to drive the feedback loop |
+| `report / status [--json]` | Show the daily report or machine-readable status |
 
-## 自动化部署
+## Deployment
 
-- **常驻**：`node bin/signal-twin.js run --serve --interval 60`，用 pm2 / systemd / launchd 托管。
-- **cron**：`*/30 * * * * cd /path/signal-twin && node bin/signal-twin.js run --once >> data/cron.log 2>&1`
-- 需要暂停时，新建 `data/STOP` 文件即可；删除后恢复。
+- **Always on**: `node bin/signal-twin.js run --serve --interval 60`, managed by pm2 / systemd / launchd.
+- **cron**: `*/30 * * * * cd /path/signal-twin && node bin/signal-twin.js run --once >> data/cron.log 2>&1`
+- To pause, create a `data/STOP` file; delete it to resume.
 
-## 文章规范（内置校验）
+## Article rules (validated before publish)
 
-`src/lib/validator.js` 会在发布前检查：
+`src/lib/validator.js` checks that:
 
-1. 公众号引导图必须是正文第一张图（素材路径 `publishing.wechatFollowImage`）；
-2. 正文不出现 `# 一级标题`（标题只通过 `--title` 传给平台）；
-3. 不出现「本文数据与事实来源 / 引用 / 参考资料」等来源清单段落；
-4. 封面图不在正文重复出现；
-5. 来源只在必要处写进正文句子里，不单独成节。
+1. The WeChat follow image is the first image in the body (`publishing.wechatFollowImage`);
+2. There is no `# H1` in the body (the title is passed only through `--title`);
+3. There is no "sources / references / data sources" section at the end;
+4. The cover image is not repeated in the body;
+5. Sources are written into relevant sentences when needed, never as a standalone list.
 
-## 我加的一些「私心」设计
+## A few opinionated choices
 
-- **桥接型选题**：优先把两条看似无关的信号拼成一个判断，这是最容易被转发的内容形态。
-- **体裁轮转**：最近写得多的体裁会被降权，避免账号变成单一模板机。
-- **目标压力系数**：涨粉落后时提高高价值选题权重，但不突破日上限和静默时段。
-- **确定性兜底**：模型不可用时仍能用关键词、主题权重和模板生成可发布内容，不会让管道停摆。
-- **事件日志**：`data/events.jsonl` 记录每阶段每个动作，可审计、可复盘。
+- **Bridge topics**: two seemingly unrelated signals are combined into one judgement — the most shareable format.
+- **Format rotation**: overused formats are down-weighted so the account does not become a template machine.
+- **Goal pressure**: when follower growth lags, high-value topics get more weight, without breaking daily limits or quiet hours.
+- **Deterministic fallback**: when the model is unavailable, keywords, topic weights, and templates still produce publishable content.
+- **Event log**: `data/events.jsonl` records every action at every stage for audit and review.
 
-## 开发
+## Development
 
 ```bash
 npm test
