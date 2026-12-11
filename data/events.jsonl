@@ -4,3 +4,9 @@
 {"ts":"2026-12-11T05:42:58.962Z","runId":"run-01d0b276","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T08:00:00.000Z"]}
 {"ts":"2026-12-11T05:42:58.962Z","runId":"run-01d0b276","stage":"publish","type":"deferred","id":"it-1ae9de72b9","scheduledAt":"2026-12-11T08:00:00.000Z"}
 {"ts":"2026-12-11T05:42:58.964Z","runId":"run-01d0b276","stage":"pipeline","type":"complete","ok":true,"published":0}
+{"ts":"2026-12-11T05:46:09.682Z","runId":"run-2a476106","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-11T05:46:14.309Z","runId":"run-2a476106","stage":"research","type":"complete","count":30,"stats":{"sources":5,"failed":[],"raw":79}}
+{"ts":"2026-12-11T05:46:14.322Z","runId":"run-2a476106","stage":"plan","type":"complete","source":"heuristic","count":1,"planId":"plan-1796967969681"}
+{"ts":"2026-12-11T05:46:14.323Z","runId":"run-2a476106","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T08:00:00.000Z"]}
+{"ts":"2026-12-11T05:46:14.323Z","runId":"run-2a476106","stage":"publish","type":"deferred","id":"it-3aac6f998c","scheduledAt":"2026-12-11T08:00:00.000Z"}
+{"ts":"2026-12-11T05:46:14.325Z","runId":"run-2a476106","stage":"pipeline","type":"complete","ok":true,"published":0}
