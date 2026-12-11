@@ -3,7 +3,7 @@
 ## 0.3.7
 
 - Added a static publish monitor to the GitHub Pages homepage at `#pipeline`, showing publications, failures, goal progress, event history and article/report archives.
-- Generated `monitor.json` (plus `api/monitor.json`) during Pages deployment from the persisted `state` branch, with copied article and report archives.
+- Generated `monitor-data.js` (plus `monitor.json` and `api/monitor.json`) during Pages deployment from the persisted `state` branch, with copied article and report archives.
 - Refreshed Pages automatically after each publish run via `signal-twin-pages` repository dispatch.
 - Documented the Pages monitor in both READMEs.
 

@@ -49,7 +49,7 @@ Pages 任务页只是新增的入口，原有方式全部保留：
 
 ## 六、发布监控
 
-根首页 `https://signal-twin.riemann-chow.cn/#pipeline` 是静态发布监控面板。Pages 部署工作流会读取 `state` 分支，生成 `monitor.json`（同时保留 `api/monitor.json`），并把文章与日报复制到 `data/articles/`、`data/reports/`。面板展示：
+根首页 `https://signal-twin.riemann-chow.cn/#pipeline` 是静态发布监控面板。Pages 部署工作流会读取 `state` 分支，生成 `monitor-data.js`（同时保留 `monitor.json` 和 `api/monitor.json`），并把文章与日报复制到 `data/articles/`、`data/reports/`。面板展示：
 
 - 已发布内容、平台、帖子链接和正文预览；
 - 发布成功/失败统计与最近事件；

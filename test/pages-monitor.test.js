@@ -48,6 +48,7 @@ test('buildMonitor writes a static Pages snapshot and copies content', () => {
   assert.match(monitor.publications[0].articleUrl, /github\.com\/.+\/blob\/state\/data\/articles\/it-test\.md/);
   assert.ok(fs.existsSync(path.join(out, 'monitor.json')));
   assert.ok(fs.existsSync(path.join(out, 'api', 'monitor.json')));
+  assert.match(fs.readFileSync(path.join(out, 'monitor-data.js'), 'utf8'), /__SIGNAL_TWIN_MONITOR__/);
   assert.ok(fs.existsSync(path.join(out, 'data', 'articles', 'it-test.md')));
   assert.ok(fs.existsSync(path.join(out, 'data', 'reports', '2026-12-11.md')));
 });

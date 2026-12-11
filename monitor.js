@@ -175,11 +175,12 @@
   }
 
   async function loadMonitor() {
+    if (window.__SIGNAL_TWIN_MONITOR__) return window.__SIGNAL_TWIN_MONITOR__;
     for (const path of ['./monitor.json', './api/monitor.json']) {
       const response = await fetch(path, { cache: 'no-store' });
       if (response.ok) return response.json();
     }
-    throw new Error('monitor.json not found');
+    throw new Error('monitor data not found');
   }
 
   async function init() {

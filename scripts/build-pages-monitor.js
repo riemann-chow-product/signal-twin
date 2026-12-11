@@ -145,6 +145,10 @@ function buildMonitor(stateRoot = 'state-snapshot', siteRoot = '_site', configOv
   fs.mkdirSync(apiDir, { recursive: true });
   fs.writeFileSync(path.join(siteRoot, 'monitor.json'), serialized);
   fs.writeFileSync(path.join(apiDir, 'monitor.json'), serialized);
+  fs.writeFileSync(
+    path.join(siteRoot, 'monitor-data.js'),
+    `window.__SIGNAL_TWIN_MONITOR__ = ${JSON.stringify(monitor)};\n`,
+  );
   copyFiles(articlesDir, path.join(siteRoot, 'data', 'articles'));
   copyFiles(reportsDir, path.join(siteRoot, 'data', 'reports'));
 
