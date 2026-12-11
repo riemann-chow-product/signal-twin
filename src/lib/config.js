@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DEFAULT_CONFIG = {
+  runtime: { brief: '' },
   persona: {
     name: 'RiemannChow',
     voice: '中文技术写作，直接、有判断、少套话。',

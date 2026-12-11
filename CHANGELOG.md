@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Added a GitHub Actions workflow for hosted, scheduled and task-driven publishing.
+- Added workflow inputs (`brief`, posts, platforms, goals, dry-run) that flow into planning and article generation.
+- Added credential injection from GitHub Secrets and base64 asset restoration.
+- Added git-branch based state persistence for hosted runs, plus run artifacts and summaries.
+- Documented setup, triggers, IP whitelist and hosted-runner limitations.
+
 ## 0.2.0
 
 - Added a local Web console (`signal-twin web`) for managing persona, goals, pipeline runs, cron/one-time schedules, content, reports and event logs.

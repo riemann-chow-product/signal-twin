@@ -68,6 +68,21 @@ node bin/signal-twin.js web --port 3000
 
 服务默认只监听 `127.0.0.1`，不暴露到公网；暂停时新建 `data/STOP`，控制台里也能一键切换。
 
+## 在 GitHub 上给任务并自动发文
+
+不需要自己的电脑开机：GitHub Actions 负责执行整条流水线，你把任务、条数、平台、涨粉目标填进 Actions 表单即可；状态自动保存在仓库的 `state` 分支。
+
+```bash
+# 给一条任务（dry_run=true 先演练）
+gh workflow run auto-publish.yml \
+  -f brief="围绕 MCP 安全边界写一条" \
+  -f posts=1 -f platforms=wechat,x -f dry_run=true
+```
+
+内置定时为北京时间每天 08:00。首次使用需配置平台凭证等 Secrets，并注意公众号 API 的 IP 白名单与「只进草稿箱」限制。完整步骤见 [`docs/github-actions.md`](./docs/github-actions.md)。
+
+> GitHub Pages 不能运行这个 Node 应用；Pages 只适合托管静态页面，执行必须放在 Actions（或自托管 runner / 云主机）。
+
 ## 配置
 
 完整示例在 [`config/example.json`](./config/example.json)。最关键的三块：

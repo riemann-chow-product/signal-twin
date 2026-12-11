@@ -13,6 +13,7 @@ function itemId(parts) {
 function heuristicPlan({ scored, config, state, count, now }) {
   const platforms = config.goals.platforms.filter((p) => SUPPORTED_PLATFORMS.has(p));
   const recentTopics = (state.recentPublished || []).map((item) => item.topic).filter(Boolean);
+  const brief = String(config.runtime?.brief || '').trim();
   const items = [];
 
   for (let index = 0; index < Math.min(count, scored.length, platforms.length * 2); index += 1) {
@@ -41,7 +42,12 @@ function heuristicPlan({ scored, config, state, count, now }) {
     };
 
     const format = platform === 'x' ? 'thread' : (['checklist', 'teardown'].includes(angle) ? 'deep-dive' : 'opinion');
-    const title = titles[angle] || titles['field-notes'];
+    const title = brief
+      ? truncate(`${brief}｜${topic}`, 60)
+      : (titles[angle] || titles['field-notes']);
+    const hookText = brief
+      ? `本轮任务：${brief}。结合「${truncate(signal.title, 32)}」，我的判断是：`
+      : (hooks[angle] || hooks['field-notes']);
     items.push({
       id: itemId([platform, signalIds.join(','), title]),
       signalIds,
@@ -49,9 +55,11 @@ function heuristicPlan({ scored, config, state, count, now }) {
       title,
       angle,
       format,
-      hook: hooks[angle] || hooks['field-notes'],
+      hook: hookText,
       outline: [
-        `先用一句话给出判断：${topic}当前最值得关注的变化`,
+        brief
+          ? `先给结论：围绕「${brief}」，${topic}里最值得关注的变化是什么`
+          : `先用一句话给出判断：${topic}当前最值得关注的变化`,
         `用「${truncate(signal.title, 42)}」作为具体证据`,
         '给出一个可执行的建议，以及它不适用的场景',
         '留一个开放问题，邀请同行补充',
@@ -69,16 +77,19 @@ function heuristicPlan({ scored, config, state, count, now }) {
 
 function buildPrompt({ scored, config, state, count, now }) {
   const persona = config.persona || {};
+  const brief = String(config.runtime?.brief || '').trim();
   return {
     system: [
       '你是一位中文技术内容策划。严格输出 JSON，不要输出解释。',
+      brief ? `本轮任务要求（优先级高于默认偏好）：${brief}` : '',
       `人设：${persona.name}；声音：${persona.voice}；受众：${persona.audience}`,
       `必须遵守：${(persona.principles || []).join('；')}`,
       `禁止：${(persona.forbidden || []).join('；')}`,
       '选题要有观点、有因果、有可执行结论；不要空泛综述。',
-    ].join('\n'),
+    ].filter(Boolean).join('\n'),
     prompt: JSON.stringify({
       task: '根据最新信号制定今天的发文计划',
+      taskBrief: brief,
       today: now.toISOString().slice(0, 10),
       maxItems: count,
       allowedPlatforms: config.goals.platforms,
@@ -171,4 +182,4 @@ class Planner {
   }
 }
 
-module.exports = { Planner, heuristicPlan, validatePlan, FORMATS, ANGLES };
+module.exports = { Planner, heuristicPlan, validatePlan, buildPrompt, FORMATS, ANGLES };

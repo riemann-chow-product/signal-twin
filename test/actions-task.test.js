@@ -1,0 +1,58 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { loadConfig } = require('../src/lib/config');
+const { heuristicPlan, buildPrompt } = require('../src/lib/planner');
+const { applyTask } = require('../scripts/apply-action-task');
+
+const example = path.resolve(__dirname, '../config/example.json');
+const base = loadConfig({ path: example, env: {} });
+
+test('applyTask maps task inputs onto config', () => {
+  const config = applyTask(base, {
+    TASK_BRIEF: '  用 3 篇讲清楚 MCP 的安全边界  ',
+    TASK_POSTS: '3',
+    TASK_PLATFORMS: 'wechat, x',
+    TASK_TARGET_GAIN: '800',
+    TASK_DEADLINE_DAYS: '14',
+    TASK_INTERACTIONS: '6',
+    TASK_DRY_RUN: 'true',
+    TASK_MODEL: 'gpt-4.1-mini',
+    TASK_TAGS: 'AI, MCP',
+  });
+  assert.equal(config.runtime.brief, '用 3 篇讲清楚 MCP 的安全边界');
+  assert.equal(config.goals.postsPerDay, 3);
+  assert.equal(config.publishing.maxPerDay, 3);
+  assert.deepEqual(config.goals.platforms, ['wechat', 'x']);
+  assert.equal(config.goals.followers.targetGain, 800);
+  assert.equal(config.goals.followers.deadlineDays, 14);
+  assert.equal(config.goals.interactionsPerDay, 6);
+  assert.equal(config.safety.dryRun, true);
+  assert.equal(config.model.model, 'gpt-4.1-mini');
+  assert.deepEqual(config.publishing.tags, ['AI', 'MCP']);
+  assert.equal(base.goals.postsPerDay, 2, 'original config is not mutated');
+});
+
+test('applyTask rejects unsupported platforms and bad numbers', () => {
+  assert.throws(() => applyTask(base, { TASK_PLATFORMS: 'wechat,myspace' }), /Unsupported platform/);
+  assert.throws(() => applyTask(base, { TASK_POSTS: '-1' }), /between 0 and 50/);
+  assert.throws(() => applyTask(base, { TASK_TARGET_GAIN: 'many' }), /must be a number/);
+});
+
+test('task brief steers both model prompt and deterministic plan', () => {
+  const config = applyTask(base, { TASK_BRIEF: '重点讨论 Agent 的评测方法' });
+  const signals = [{
+    id: 's1', source: 'rss', title: 'Agent 上下文工程实践', summary: '用 MCP 搭一个多智能体工作流',
+    url: 'https://feed.test/agent', author: '', publishedAt: new Date().toISOString(),
+    topics: ['Agentic AI'], trust: 1,
+  }];
+  const { system, prompt } = buildPrompt({ scored: signals, config, state: {}, count: 1, now: new Date() });
+  assert.match(system, /本轮任务要求.*重点讨论 Agent 的评测方法/);
+  assert.match(prompt, /"taskBrief":"重点讨论 Agent 的评测方法"/);
+
+  const plan = heuristicPlan({ scored: signals, config, state: {}, count: 1, now: new Date() });
+  assert.match(plan.items[0].title, /重点讨论 Agent 的评测方法/);
+  assert.match(plan.items[0].hook, /本轮任务/);
+});

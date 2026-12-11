@@ -1,0 +1,87 @@
+# 在 GitHub Actions 上自动发文
+
+GitHub Pages 只能托管静态页面，不能运行这个 Node 智能体。真正的执行端是 **GitHub Actions**：你在 GitHub 上给任务，Actions 启动一台临时 Linux 机器，跑完整条流水线，并把状态保存回仓库的 `state` 分支。
+
+## 一、先配 Secrets
+
+进入仓库 **Settings → Secrets and variables → Actions → New repository secret**，按你要发的平台添加：
+
+| Secret | 用途 | 必需 |
+| --- | --- | --- |
+| `WECHAT_APPID` / `WECHAT_APPSECRET` | 微信公众号草稿箱 API | 发公众号时必需 |
+| `X_BEARER_TOKEN` | X 发帖（OAuth 2.0 用户令牌，需 `tweet.write` 等 scope） | 发 X 时必需 |
+| `X_USERNAME` | 生成 X 帖子链接，可选 | 否 |
+| `OPENAI_API_KEY` | 生成真正成稿；不填也能跑，但文章是骨架 | 强烈建议 |
+| `WECHAT_FOLLOW_PNG_BASE64` | 公众号引导图的 base64，必须是正文第一张图 | 发公众号时必需 |
+| `COVER_JPG_B64` | 2.35:1 封面图 base64 | 否 |
+| `ZHIHU_TOKEN` / `ZHIHU_COOKIES`、`WEIBO_UID` / `WEIBO_COOKIES`、`CSDN_COOKIE`、`YUQUE_TOKEN` | 其他平台凭证 | 按平台添加 |
+
+生成图片 base64（macOS）：
+
+```bash
+base64 -i assets/wechat-follow.png | tr -d '\n' | pbcopy
+# 粘贴到 WECHAT_FOLLOW_PNG_BASE64
+```
+
+Linux：`base64 -w0 assets/wechat-follow.png`。
+
+注意：**公众号 API 有 IP 白名单**。GitHub 托管 runner 的出口 IP 不固定，需要在公众号后台把 Actions 的出口 IP 加进白名单，或改用自托管 runner / 云主机。微信公众号只会进**草稿箱**，群发仍需人工点确认；X 会真实发出。
+
+## 二、三种给任务的方式
+
+### 1. GitHub 网页（最直观）
+
+**Actions → Auto Publish → Run workflow**，填写：
+
+- `brief`：本轮任务，例如「围绕 MCP 安全边界写两条」。它会进入选题和正文开头；
+- `posts`：本轮最多发几条；
+- `platforms`：`wechat,x` 这类逗号分隔列表；
+- `dry_run`：默认勾选 = 只生成文章不发布。确认文章质量后取消勾选再跑一次；
+- `target_gain` / `deadline_days` / `interactions`：本轮目标。
+
+### 2. 命令行
+
+```bash
+gh workflow run auto-publish.yml \
+  -f brief="围绕 Agent 评测方法写一条" \
+  -f posts=1 \
+  -f platforms=wechat,x \
+  -f dry_run=true
+```
+
+### 3. API / 你自己的系统调用
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer $GH_TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  https://api.github.com/repos/riemann-chow-product/signal-twin/dispatches \
+  -d '{"event_type":"signal-twin-task","client_payload":{"brief":"写清楚 MCP 的安全边界","posts":2,"platforms":"wechat,x","dry_run":true}}'
+```
+
+这样你可以把「给任务」这一步再接到别的地方（例如表单、聊天机器人、定时任务）。
+
+## 三、定时自动跑
+
+工作流已内置 `schedule`：`0 0 * * *`（UTC），即北京时间每天 08:00。要改时间直接编辑 `.github/workflows/auto-publish.yml` 里的 cron。
+
+定时运行按 `config/example.json` 的默认值走：`posts=1`、`platforms=wechat,x`、`dry_run=false`。如需改默认，改 workflow 的映射步骤。
+
+两个 GitHub 的现实限制：
+
+- 定时任务在高峰期可能延迟几十分钟；
+- 仓库连续 60 天无活动，GitHub 会自动禁用定时任务。
+
+## 四、状态在哪里
+
+`data/`（事件日志、文章、日报、目标进度、Web 定时任务）会由 `scripts/state-sync.sh` 同步到仓库的 `state` 分支，每次运行结束自动提交。想清零就删除 `state` 分支。
+
+每次运行还会把 `data/reports`、`data/articles` 和 `data/events.jsonl` 上传为 Actions artifact，方便直接查看和下载。
+
+## 五、排错
+
+- 看 Actions 日志里 `Task applied to ...` 那一步，确认 brief、条数、平台、dry-run 是否符合预期；
+- 看 **Write run summary** 和 artifact，确认文章是否生成；
+- 公众号报 `invalid ip`：说明没配 IP 白名单；
+- 文章是骨架：说明 `OPENAI_API_KEY` 没配或已失效，规划阶段走了确定性兜底；
+- 没有引导图：说明 `WECHAT_FOLLOW_PNG_BASE64` 没配，违反你的发布规范，务必补上。
