@@ -51,3 +51,9 @@
 {"ts":"2026-12-11T10:33:45.961Z","runId":"run-84a7b6c5","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T10:33:00.000Z"]}
 {"ts":"2026-12-11T10:33:49.889Z","runId":"run-84a7b6c5","stage":"publish","type":"failure","id":"it-9dd07ba5d2","platform":"wechat","url":null,"error":"✗ ❌ 微信公众号: 微信公众号凭证未配置。请运行: content-publisher config set wechat.appid <APPID>\n✗ 💥 全部发布失败\n"}
 {"ts":"2026-12-11T10:33:49.891Z","runId":"run-84a7b6c5","stage":"pipeline","type":"complete","ok":false,"published":1}
+{"ts":"2026-12-11T10:46:43.016Z","runId":"run-d2ac8516","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-11T10:46:44.740Z","runId":"run-d2ac8516","stage":"research","type":"complete","count":30,"stats":{"sources":5,"failed":[],"raw":79}}
+{"ts":"2026-12-11T10:46:44.756Z","runId":"run-d2ac8516","stage":"plan","type":"complete","source":"heuristic","count":2,"planId":"plan-1796986003015"}
+{"ts":"2026-12-11T10:46:44.787Z","runId":"run-d2ac8516","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T10:46:00.000Z"]}
+{"ts":"2026-12-11T10:46:51.019Z","runId":"run-d2ac8516","stage":"publish","type":"failure","id":"it-5ecc732715","platform":"wechat","url":null,"error":"✗ ❌ 微信公众号: 获取 access_token 失败: invalid ip 20.51.206.80 ipv6 ::ffff:20.51.206.80, not in whitelist rid: 6b1bd49a-00c63c9e-1723d3cd\n✗ 💥 全部发布失败\n"}
+{"ts":"2026-12-11T10:46:51.021Z","runId":"run-d2ac8516","stage":"pipeline","type":"complete","ok":false,"published":1}
