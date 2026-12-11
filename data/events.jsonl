@@ -16,3 +16,9 @@
 {"ts":"2026-12-11T06:12:56.773Z","runId":"run-6f9ba3de","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T06:12:00.000Z"]}
 {"ts":"2026-12-11T06:13:00.949Z","runId":"run-6f9ba3de","stage":"publish","type":"failure","id":"it-01c6916ca3","platform":"x","url":null,"error":"✗ ❌ X.com: X bearer token is not configured. Run: content-publisher config set x.bearer-token <USER_ACCESS_TOKEN>\n✗ 💥 全部发布失败\n"}
 {"ts":"2026-12-11T06:13:00.951Z","runId":"run-6f9ba3de","stage":"pipeline","type":"complete","ok":false,"published":1}
+{"ts":"2026-12-11T06:47:23.358Z","runId":"run-4a2b8835","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-11T06:47:25.971Z","runId":"run-4a2b8835","stage":"research","type":"complete","count":30,"stats":{"sources":5,"failed":[],"raw":79}}
+{"ts":"2026-12-11T06:47:25.980Z","runId":"run-4a2b8835","stage":"plan","type":"complete","source":"heuristic","count":1,"planId":"plan-1796971643357"}
+{"ts":"2026-12-11T06:47:26.493Z","runId":"run-4a2b8835","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T06:47:00.000Z"]}
+{"ts":"2026-12-11T06:47:30.244Z","runId":"run-4a2b8835","stage":"publish","type":"failure","id":"it-c800ae461d","platform":"x","url":null,"error":"✗ ❌ X.com: 图片文件不存在: /home/runner/work/signal-twin/signal-twin/assets/wechat-follow.png\n✗ 💥 全部发布失败\n"}
+{"ts":"2026-12-11T06:47:30.245Z","runId":"run-4a2b8835","stage":"pipeline","type":"complete","ok":false,"published":1}
