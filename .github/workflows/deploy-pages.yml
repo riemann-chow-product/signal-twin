@@ -5,12 +5,16 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "monitor.js"
+      - "scripts/build-pages-monitor.js"
       - "site/**"
       - "web/public/style.css"
       - "README*.md"
       - "docs/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
+  repository_dispatch:
+    types: [signal-twin-pages]
 
 permissions:
   contents: read
@@ -34,14 +38,23 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Checkout pipeline state
+        uses: actions/checkout@v4
+        with:
+          ref: state
+          path: state-snapshot
+          fetch-depth: 1
+        continue-on-error: true
+
       - name: Build Pages site
         run: |
           set -euo pipefail
           mkdir -p _site/site _site/web/public _site/docs
-          cp index.html README.md README.zh-CN.md CNAME _site/
+          cp index.html monitor.js README.md README.zh-CN.md CNAME _site/
           cp -R site/. _site/site/
           cp web/public/style.css _site/web/public/
           cp -R docs/. _site/docs/
+          node scripts/build-pages-monitor.js state-snapshot _site
           touch _site/.nojekyll
 
       - name: Upload static site

@@ -265,3 +265,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/state-sync.sh save
+
+      - name: Refresh Pages monitor
+        if: always() && steps.auth.outputs.allowed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/dispatches -f event_type=signal-twin-pages
