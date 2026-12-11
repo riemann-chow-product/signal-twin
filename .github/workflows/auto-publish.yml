@@ -14,9 +14,9 @@ on:
         default: "1"
         type: string
       platforms:
-        description: "平台，逗号分隔，例如 wechat,x"
+        description: "平台，逗号分隔。Actions runner IP 不在微信白名单内，默认只发 X"
         required: false
-        default: "wechat,x"
+        default: "x"
         type: string
       dry_run:
         description: "演练模式：只生成文章，不调用发布器"
@@ -167,7 +167,7 @@ jobs:
           fi
 
           posts="${posts:-1}"
-          platforms="${platforms:-wechat,x}"
+          platforms="${platforms:-x}"
           dry_run="${dry_run:-false}"
           target_gain="${target_gain:-500}"
           deadline_days="${deadline_days:-30}"

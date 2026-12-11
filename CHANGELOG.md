@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.12
+
+- Split publishing by platform: GitHub Actions keeps publishing X only (its default task platform is now `x`, since hosted runner IPs can never pass WeChat's IP whitelist), while WeChat drafts are produced by a local run with a fixed home IP.
+- Added `scripts/run-local.sh` plus a `com.riemannchow.signal-twin-wechat` launchd template (daily 08:05) and documented the full local setup in `docs/local-wechat.md`.
+
 ## 0.3.11
 
 - Fixed dispatched tasks publishing nothing: "发文条数" was mapped onto the daily posting budget (`goals.postsPerDay` / `publishing.maxPerDay`), so any post made earlier the same day consumed the quota and the scheduler returned zero tasks. It is now a per-run limit (`runtime.maxPosts`) and overrides the daily budget in `selectTasks`.
