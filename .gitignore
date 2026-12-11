@@ -1,5 +1,7 @@
 node_modules/
 data/
+assets/wechat-follow.png
+assets/cover.jpg
 config/user.json
 .env
 *.log
