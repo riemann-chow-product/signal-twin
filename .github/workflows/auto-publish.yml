@@ -77,22 +77,42 @@ jobs:
         id: auth
         env:
           EVENT_NAME: ${{ github.event_name }}
-          ACTOR: ${{ github.event.issue.user.login }}
+          ISSUE_ACTOR: ${{ github.event.issue.user.login }}
+          DISPATCH_ACTOR: ${{ github.actor }}
           OWNER: ${{ github.repository_owner }}
           ALLOWED_USERS: ${{ secrets.TASK_ALLOWED_USERS }}
         run: |
           set -euo pipefail
+          # Scheduled runs have no human actor, so they stay allowed.
           allowed=true
-          if [ "$EVENT_NAME" = "issues" ]; then
-            allowed=false
-            if [ "$ACTOR" = "$OWNER" ]; then allowed=true; fi
-            IFS=',' read -ra users <<< "${ALLOWED_USERS:-}"
+          case "$EVENT_NAME" in
+            issues) actor="$ISSUE_ACTOR" ;;
+            workflow_dispatch|repository_dispatch) actor="$DISPATCH_ACTOR" ;;
+            *) echo "allowed=$allowed" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+
+          allowed=false
+          if [ -n "$actor" ] && [ "$actor" = "$OWNER" ]; then allowed=true; fi
+          # Guard the loop: `read` returns non-zero on an empty secret and `set -e` would abort.
+          if [ -n "${ALLOWED_USERS:-}" ]; then
+            IFS=',' read -ra users <<< "$ALLOWED_USERS" || true
             for raw in "${users[@]}"; do
               user="${raw//[[:space:]]/}"
-              if [ -n "$user" ] && [ "$ACTOR" = "$user" ]; then allowed=true; fi
+              if [ -n "$user" ] && [ "$actor" = "$user" ]; then allowed=true; fi
             done
           fi
+
+          echo "actor=$actor" >> "$GITHUB_OUTPUT"
           echo "allowed=$allowed" >> "$GITHUB_OUTPUT"
+          if [ "$allowed" = "false" ]; then
+            echo "::warning::Actor '$actor' is not allowed to run SignalTwin tasks."
+          fi
+
+      - name: Fail when a dispatched task is unauthorized
+        if: steps.auth.outputs.allowed == 'false' && github.event_name != 'issues'
+        run: |
+          echo "::error::Actor '${{ steps.auth.outputs.actor }}' is not in TASK_ALLOWED_USERS. Add the username to the TASK_ALLOWED_USERS secret."
+          exit 1
 
       - name: Reject unauthorized task
         if: github.event_name == 'issues' && steps.auth.outputs.allowed == 'false'

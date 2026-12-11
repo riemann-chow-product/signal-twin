@@ -36,8 +36,20 @@
       word-break: break-word;
       box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
     }
-    .schedule-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 6px 0 18px; }
-    .schedule-tile {
+    .pat-row { display: flex; gap: 10px; align-items: flex-end; margin-top: 16px; }
+    .pat-field { flex: 1 1 auto; margin: 0; }
+    .pat-row .btn { margin-bottom: 1px; }
+    .run-status {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-top: 16px; padding: 12px 14px;
+      border: 1px solid #2b4668; border-radius: 10px;
+      background: rgba(16, 32, 56, .72);
+      font-family: var(--mono); font-size: 13px; color: #b3c8de;
+    }
+    .run-status.error { border-color: rgba(255,125,150,.4); background: rgba(255,125,150,.08); color: #ffb3c3; }
+    .run-status.ok { border-color: rgba(74,222,155,.4); background: rgba(74,222,155,.08); color: #9df3c9; }
+    .run-status-text { min-width: 0; word-break: break-word; }
+    .schedule-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 6px 0 18px; }    .schedule-tile {
       border: 1px solid #2d4a6f; border-radius: 11px; padding: 16px 18px;
       background: linear-gradient(165deg, rgba(36,60,95,.92), rgba(20,36,60,.95));
       box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
@@ -50,6 +62,8 @@
     @media (max-width: 900px) {
       .site-main { padding: 24px 18px 56px; }
       .site-grid-3, .site-grid-2, .schedule-grid { grid-template-columns: 1fr; }
+      .pat-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .pat-row .btn { align-self: flex-start; }
     }
   </style>
 </head>
@@ -87,7 +101,7 @@
       <div class="sidebar-foot">
         <div class="health"><i></i><span>ONLINE</span></div>
         <div class="muted path">STATIC TASK CONSOLE</div>
-        <div class="version">v0.3.8 // GITHUB PAGES</div>
+        <div class="version">v0.3.9 // GITHUB PAGES</div>
       </div>
     </aside>
 
@@ -144,7 +158,31 @@
             <button class="btn ghost" id="copyBtn">复制 JSON</button>
             <button class="btn ghost" id="resetBtn">重置</button>
           </div>
-          <p class="site-note" id="status">提交需要登录 GitHub。只有被授权的用户提交的任务才会真正执行。</p>
+          <p class="site-note" id="status">提交需要登录 GitHub。只有被授权的用户提交的任务才会真正执行。</p>        </section>
+
+        <section class="card" id="dispatch">
+          <div class="card-head">
+            <h2>直接运行</h2>
+            <span class="badge">WORKFLOW_DISPATCH</span>
+          </div>
+          <p class="site-note">不走 Issue：参数直接触发 <code>auto-publish.yml</code>，少一次跳转和手动提交。</p>
+          <div class="pat-row">
+            <label class="pat-field">GitHub Token（fine-grained，仅本仓库 <code>Actions: read and write</code>）
+              <input id="pat" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+            </label>
+            <button class="btn ghost small" id="patToggle" type="button">显示</button>
+          </div>
+          <label class="site-switch"><input type="checkbox" id="rememberPat" checked> 记住在本机浏览器（localStorage，仅此设备）</label>
+          <p class="site-note warn">Token 只存在你自己的浏览器里，不会上传到任何服务器；公共电脑上请勿勾选「记住」。</p>
+          <div class="site-actions">
+            <button class="btn primary" id="runBtn" type="button">直接运行</button>
+            <button class="btn ghost" id="clearPatBtn" type="button">清除 Token</button>
+            <a class="btn ghost" id="runLink" href="https://github.com/riemann-chow-product/signal-twin/actions/workflows/auto-publish.yml" target="_blank" rel="noreferrer">查看运行</a>
+          </div>
+          <div class="run-status" id="runStatus">
+            <span class="pill">IDLE</span>
+            <span class="run-status-text">尚未触发</span>
+          </div>
         </section>
 
         <section class="card" id="schedule">
@@ -166,12 +204,13 @@
         </section>
 
         <footer class="muted" style="text-align:center; font-family:var(--mono); font-size:11.5px; margin-top:28px">
-          SignalTwin // Static task console // Powered by GitHub Issues + Actions
+          SignalTwin // Static task console // GitHub Issues + workflow_dispatch + Actions
         </footer>
       </div>
     </main>
   </div>
 
+  <script src="./dispatch.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const REPO = 'riemann-chow-product/signal-twin';
@@ -252,6 +291,109 @@
       document.querySelectorAll('.platform').forEach((el) => { el.checked = ['wechat', 'x'].includes(el.value); });
       render();
     });
+
+    /* ---------- 直接运行：workflow_dispatch ---------- */
+    const DISPATCH = window.SignalTwinDispatch;
+    const PAT_KEY = 'signal-twin:pat';
+
+    function setRunStatus(text, tone = '', pill = '') {
+      const box = $('runStatus');
+      box.className = 'run-status' + (tone ? ' ' + tone : '');
+      box.innerHTML = '';
+      const badge = document.createElement('span');
+      badge.className = 'pill' + (tone === 'error' ? ' bad' : tone === 'ok' ? ' ok' : '');
+      badge.textContent = pill || (tone === 'error' ? 'ERROR' : tone === 'ok' ? 'OK' : 'IDLE');
+      const span = document.createElement('span');
+      span.className = 'run-status-text';
+      span.textContent = text;
+      box.append(badge, span);
+    }
+
+    function loadPat() {
+      try {
+        const saved = window.localStorage.getItem(PAT_KEY);
+        if (saved) $('pat').value = saved;
+      } catch (error) { /* storage disabled */ }
+    }
+
+    function persistPat() {
+      try {
+        if ($('rememberPat').checked) window.localStorage.setItem(PAT_KEY, $('pat').value);
+        else window.localStorage.removeItem(PAT_KEY);
+      } catch (error) { /* storage disabled */ }
+    }
+
+    async function pollRun(token, sinceIso) {
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 6000));
+        let run = null;
+        try {
+          const response = await fetch(DISPATCH.runsUrl(REPO), { headers: DISPATCH.requestHeaders(token) });
+          if (!response.ok) break;
+          run = DISPATCH.pickRun((await response.json()).workflow_runs, sinceIso);
+        } catch (error) { break; }
+        if (!run) continue;
+        $('runLink').href = run.html_url || $('runLink').href;
+        const label = run.status === 'completed' ? String(run.conclusion || 'completed').toUpperCase() : String(run.status || '').toUpperCase();
+        setRunStatus(`Run #${run.run_number} · ${label} · ${run.html_url || ''}`, run.conclusion === 'failure' ? 'error' : 'ok', label || 'QUEUED');
+        if (run.status === 'completed') return;
+      }
+      setRunStatus('已触发，但未在 60 秒内拿到运行结果；点「查看运行」跟进。', '', 'QUEUED');
+    }
+
+    $('runBtn').addEventListener('click', async () => {
+      const task = collect();
+      if (!task.brief) {
+        setRunStatus('请先填写任务描述。', 'error', 'BLOCKED');
+        return;
+      }
+      if (!task.platforms.length) {
+        setRunStatus('请至少选择一个发布平台。', 'error', 'BLOCKED');
+        return;
+      }
+      const token = $('pat').value.trim();
+      if (!token) {
+        setRunStatus('请先填入 GitHub Token（只需本仓库的 Actions: read and write）。', 'error', 'NO TOKEN');
+        return;
+      }
+      persistPat();
+      $('runBtn').disabled = true;
+      setRunStatus('正在触发 workflow_dispatch…', '', 'SENDING');
+      const startedAt = new Date().toISOString();
+      try {
+        const response = await fetch(DISPATCH.dispatchUrl(REPO), {
+          method: 'POST',
+          headers: DISPATCH.requestHeaders(token),
+          body: JSON.stringify({ ref: 'main', inputs: DISPATCH.toInputs(task) }),
+        });
+        if (response.status !== 204) {
+          setRunStatus(DISPATCH.describeError(response.status), 'error', 'FAILED');
+          return;
+        }
+        setRunStatus('已排队，等待 runner 接单…', 'ok', 'QUEUED');
+        await pollRun(token, startedAt);
+      } catch (error) {
+        setRunStatus(`请求失败：${error.message}（若为跨域错误，可改用 Issue 方式提交）`, 'error', 'ERROR');
+      } finally {
+        $('runBtn').disabled = false;
+      }
+    });
+
+    $('patToggle').addEventListener('click', () => {
+      const input = $('pat');
+      const hidden = input.type === 'password';
+      input.type = hidden ? 'text' : 'password';
+      $('patToggle').textContent = hidden ? '隐藏' : '显示';
+    });
+
+    $('clearPatBtn').addEventListener('click', () => {
+      $('pat').value = '';
+      try { window.localStorage.removeItem(PAT_KEY); } catch (error) { /* storage disabled */ }
+      setRunStatus('本机 Token 已清除。', '', 'CLEARED');
+    });
+
+    $('rememberPat').addEventListener('change', persistPat);
+    loadPat();
 
     window.addEventListener('hashchange', setActiveNav);
     setActiveNav();

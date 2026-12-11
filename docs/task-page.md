@@ -47,6 +47,22 @@ Pages 任务页只是新增的入口，原有方式全部保留：
 
 它们最终走同一条流水线、同一份 `state` 分支状态和同一套发布护栏。
 
+## 五之二、直接运行（workflow_dispatch）
+
+任务页的「直接运行」区块可以跳过 Issue，直接把参数发给 `auto-publish.yml`：
+
+1. 生成一个 **fine-grained PAT**，只授权本仓库，权限只勾 `Actions: read and write`（不要用 classic token，它的 `workflow` scope 是全局的）；
+2. 填进页面上的 Token 输入框，按需勾选「记住在本机浏览器」（存 `localStorage`，不会上传到任何服务器）；
+3. 点「直接运行」→ 页面 `POST /repos/{owner}/{repo}/actions/workflows/auto-publish.yml/dispatches`，body 为 `{ ref: "main", inputs: {...} }`；
+4. 接口返回 204 只代表「已排队」，页面会继续轮询 `runs?event=workflow_dispatch` 直到拿到状态，同时给出运行链接。
+
+几个实现细节：
+
+- `workflow_dispatch` 的 inputs 在 API 层**全部是字符串**，布尔值也要传 `"true"` / `"false"`（见 `site/dispatch.js` 的 `toInputs`）；
+- 所需权限是 `Actions: write`，比 `repository_dispatch` 需要的 `Contents: write` 窄得多——后者泄露等于整个仓库可写；
+- 授权判断现在覆盖了 dispatch：`workflow_dispatch` / `repository_dispatch` 会用 `github.actor` 去比 `TASK_ALLOWED_USERS`，未授权时 job 直接失败（不再静默成功）；定时任务没有人类 actor，保持放行；
+- 如果浏览器报跨域错误，说明你的网络环境拦了 GitHub API，改用 Issue 方式提交即可。
+
 ## 六、发布监控
 
 根首页 `https://signal-twin.riemann-chow.cn/#pipeline` 是静态发布监控面板。Pages 部署工作流会读取 `state` 分支，生成 `monitor-data.js`（同时保留 `monitor.json` 和 `api/monitor.json`），并把文章与日报复制到 `data/articles/`、`data/reports/`。面板展示：

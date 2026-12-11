@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.9
+
+- Added a "直接运行" panel to the static task console that triggers `auto-publish.yml` through `workflow_dispatch`, so tasks no longer have to go through a GitHub Issue.
+- Added `site/dispatch.js` with the shared dispatch helpers: stringified inputs, endpoint builders, error messages and run matching.
+- The console stores the fine-grained PAT in `localStorage` only, offers a clear button and warns against saving it on shared machines.
+- The console polls `runs?event=workflow_dispatch` after dispatching, because a 204 response only means the run was queued.
+- Authorization now also covers dispatched runs: `workflow_dispatch` and `repository_dispatch` are checked against `TASK_ALLOWED_USERS` using `github.actor`, and unauthorized runs fail fast instead of silently succeeding.
+- Documented the PAT scope (`Actions: read and write`), the string-typed inputs and the CORS fallback in `docs/task-page.md`.
+
 ## 0.3.8
 
 - Rebuilt the console theme: layered indigo-navy surfaces instead of near-black panels, brighter borders, cyan/violet accent glow and larger type throughout.

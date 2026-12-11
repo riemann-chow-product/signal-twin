@@ -87,7 +87,7 @@ gh workflow run auto-publish.yml \
 
 ## Pages 首页与任务页
 
-仓库根目录的 [`index.html`](./index.html) 是 `https://signal-twin.riemann-chow.cn/` 的静态控制台风格首页；[`site/`](./site/index.html) 里是静态任务页。它不保存任何凭证：表单会生成预填好的 GitHub Issue，由 Issue 触发的工作流解析任务并运行流水线。配置 `TASK_ALLOWED_USERS` secret 即可控制谁能真正发起任务；未授权用户提交后会自动收到忽略评论。
+仓库根目录的 [`index.html`](./index.html) 是 `https://signal-twin.riemann-chow.cn/` 的静态控制台风格首页；[`site/`](./site/index.html) 里是静态任务页，提供两种提交方式：默认生成预填好的 GitHub Issue（不需要任何凭证）；可选的「直接运行」区块则用 fine-grained PAT 直接调 `workflow_dispatch`，token 只需要本仓库的 `Actions: read and write`。PAT 只存在访客自己的浏览器（`localStorage`）里，不会上传到任何服务器。配置 `TASK_ALLOWED_USERS` secret 即可控制谁能真正发起任务；Issue 方式下未授权用户会自动收到忽略评论，dispatch 方式下未授权的运行会直接失败。
 
 首页的 `#pipeline` 区域现在会展示静态发布监控：它读取由 `deploy-pages.yml` 从 `state` 分支生成的 `monitor-data.js`，展示已发布内容、失败记录、目标进度、事件历史以及文章/日报归档。`monitor.json` 仍会生成，供 API 方式读取。发布工作流会在每次运行后通过 `signal-twin-pages` repository dispatch 自动刷新 Pages。Pages 上只能查看，不能执行管理动作；提交或管理运行请走任务页、GitHub Actions 或本地控制台。
 

@@ -1,0 +1,108 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const dispatch = require('../site/dispatch');
+
+const REPO = 'riemann-chow-product/signal-twin';
+
+test('toInputs turns the console form into workflow_dispatch strings', () => {
+  const inputs = dispatch.toInputs({
+    brief: '  围绕 MCP 安全边界写一条  ',
+    posts: 2,
+    platforms: ['wechat', 'x'],
+    dry_run: false,
+    target_gain: 800,
+    deadline_days: 14,
+    interactions: 3,
+    model: 'gpt-4.1-mini',
+  });
+
+  assert.deepStrictEqual(inputs, {
+    brief: '围绕 MCP 安全边界写一条',
+    posts: '2',
+    platforms: 'wechat,x',
+    dry_run: 'false',
+    target_gain: '800',
+    deadline_days: '14',
+    interactions: '3',
+    model: 'gpt-4.1-mini',
+  });
+  for (const value of Object.values(inputs)) assert.strictEqual(typeof value, 'string');
+});
+
+test('toInputs falls back to safe defaults and keeps dry-run on by default', () => {
+  const inputs = dispatch.toInputs({ brief: 'hi', platforms: [] });
+  assert.strictEqual(inputs.dry_run, 'true');
+  assert.strictEqual(inputs.platforms, 'wechat,x');
+  assert.strictEqual(inputs.posts, '1');
+  assert.strictEqual(inputs.deadline_days, '30');
+  assert.strictEqual(inputs.model, '');
+});
+
+test('toInputs truncates long briefs and drops empty platforms', () => {
+  const inputs = dispatch.toInputs({ brief: 'x'.repeat(900), platforms: ['', 'x', null] });
+  assert.strictEqual(inputs.brief.length, 500);
+  assert.strictEqual(inputs.platforms, 'x');
+});
+
+test('dispatch endpoints target the auto-publish workflow', () => {
+  assert.strictEqual(
+    dispatch.dispatchUrl(REPO),
+    `https://api.github.com/repos/${REPO}/actions/workflows/auto-publish.yml/dispatches`,
+  );
+  const runs = dispatch.runsUrl(REPO);
+  assert.match(runs, /\/actions\/workflows\/auto-publish\.yml\/runs\?/);
+  assert.match(runs, /event=workflow_dispatch/);
+  assert.match(dispatch.dispatchUrl('/' + REPO + '/'), /repos\/riemann-chow-product\/signal-twin\//);
+});
+
+test('request headers carry a bearer token and the pinned API version', () => {
+  const headers = dispatch.requestHeaders('  github_pat_abc  ');
+  assert.strictEqual(headers.Authorization, 'Bearer github_pat_abc');
+  assert.strictEqual(headers['X-GitHub-Api-Version'], '2022-11-28');
+  assert.strictEqual(headers.Accept, 'application/vnd.github+json');
+});
+
+test('describeError explains the common PAT failures', () => {
+  assert.match(dispatch.describeError(401), /无效|过期/);
+  assert.match(dispatch.describeError(403), /Actions: read and write/);
+  assert.match(dispatch.describeError(404), /auto-publish\.yml/);
+  assert.match(dispatch.describeError(500), /500/);
+});
+
+test('pickRun only matches runs created after the dispatch and takes the newest', () => {
+  const since = '2026-12-11T08:00:00.000Z';
+  const runs = [
+    { run_number: 1, created_at: '2026-12-11T07:10:00Z' },
+    { run_number: 3, created_at: '2026-12-11T08:00:20Z' },
+    { run_number: 2, created_at: '2026-12-11T07:59:50Z' },
+  ];
+  assert.strictEqual(dispatch.pickRun(runs, since).run_number, 3);
+  assert.strictEqual(dispatch.pickRun([], since), null);
+  assert.strictEqual(dispatch.pickRun(null, since), null);
+});
+
+test('the task console ships the dispatch helper and never embeds a token', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8');
+  assert.match(html, /<script src="\.\/dispatch\.js"><\/script>/);
+  assert.match(html, /id="runBtn"/);
+  assert.match(html, /id="pat"/);
+  assert.ok(!/github_pat_[A-Za-z0-9]{20,}/.test(html), 'no PAT may be committed into the page');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'site', 'dispatch.js')));
+});
+
+test('the publish workflow authorizes dispatched runs', () => {
+  const yml = fs.readFileSync(
+    path.join(__dirname, '..', '.github', 'workflows', 'auto-publish.yml'),
+    'utf8',
+  );
+  // dispatch events must be checked against github.actor, not skipped
+  assert.match(yml, /workflow_dispatch\|repository_dispatch\) actor="\$DISPATCH_ACTOR"/);
+  // an empty TASK_ALLOWED_USERS must not abort the step under `set -e`
+  assert.match(yml, /if \[ -n "\$\{ALLOWED_USERS:-\}" \]; then/);
+  assert.match(yml, /Fail when a dispatched task is unauthorized/);
+});
