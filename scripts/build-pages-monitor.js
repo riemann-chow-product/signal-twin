@@ -59,6 +59,12 @@ function copyFiles(sourceDir, targetDir) {
   }
 }
 
+function stateFileUrl(relativePath) {
+  const repo = process.env.GITHUB_REPOSITORY || 'riemann-chow-product/signal-twin';
+  const ref = process.env.STATE_REF || 'state';
+  return `https://github.com/${repo}/blob/${ref}/data/${relativePath}`;
+}
+
 function buildMonitor(stateRoot = 'state-snapshot', siteRoot = '_site', configOverride = null) {
   const dataDir = path.join(stateRoot, 'data');
   const articlesDir = path.join(dataDir, 'articles');
@@ -95,20 +101,20 @@ function buildMonitor(stateRoot = 'state-snapshot', siteRoot = '_site', configOv
         format: item.format || null,
         twinScore: item.twinScore ?? null,
         validation: item.validation || null,
-        articleUrl: articleFile ? `./data/articles/${articleFile}` : null,
+        articleUrl: articleFile ? stateFileUrl(`articles/${articleFile}`) : null,
         excerpt: toPlain(body).slice(0, 420),
       };
     });
 
   const reports = reportFiles.map((name) => ({
     date: path.basename(name, path.extname(name)),
-    url: `./data/reports/${name}`,
+    url: stateFileUrl(`reports/${name}`),
   }));
   const latestReportName = reportFiles[reportFiles.length - 1] || null;
   const latestReport = latestReportName
     ? {
         date: path.basename(latestReportName, path.extname(latestReportName)),
-        url: `./data/reports/${latestReportName}`,
+        url: stateFileUrl(`reports/${latestReportName}`),
         content: fs.readFileSync(path.join(reportsDir, latestReportName), 'utf8').slice(0, 4000),
       }
     : null;
@@ -134,9 +140,11 @@ function buildMonitor(stateRoot = 'state-snapshot', siteRoot = '_site', configOv
     events: events.slice(-60).reverse(),
   };
 
+  const serialized = `${JSON.stringify(monitor, null, 2)}\n`;
   const apiDir = path.join(siteRoot, 'api');
   fs.mkdirSync(apiDir, { recursive: true });
-  fs.writeFileSync(path.join(apiDir, 'monitor.json'), `${JSON.stringify(monitor, null, 2)}\n`);
+  fs.writeFileSync(path.join(siteRoot, 'monitor.json'), serialized);
+  fs.writeFileSync(path.join(apiDir, 'monitor.json'), serialized);
   copyFiles(articlesDir, path.join(siteRoot, 'data', 'articles'));
   copyFiles(reportsDir, path.join(siteRoot, 'data', 'reports'));
 
@@ -148,7 +156,7 @@ if (require.main === module) {
   const siteRoot = process.argv[3] || '_site';
   const monitor = buildMonitor(stateRoot, siteRoot);
   process.stdout.write(
-    `Pages monitor written: ${path.join(siteRoot, 'api', 'monitor.json')} ` +
+    `Pages monitor written: ${path.join(siteRoot, 'monitor.json')} ` +
     `(${monitor.totals.published} published, ${monitor.totals.publishFailure} failures)\n`,
   );
 }

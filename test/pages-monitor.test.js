@@ -45,6 +45,8 @@ test('buildMonitor writes a static Pages snapshot and copies content', () => {
   assert.equal(monitor.totals.publishFailure, 0);
   assert.equal(monitor.publications[0].url, 'https://x.com/i/web/status/1');
   assert.match(monitor.publications[0].excerpt, /这是正文/);
+  assert.match(monitor.publications[0].articleUrl, /github\.com\/.+\/blob\/state\/data\/articles\/it-test\.md/);
+  assert.ok(fs.existsSync(path.join(out, 'monitor.json')));
   assert.ok(fs.existsSync(path.join(out, 'api', 'monitor.json')));
   assert.ok(fs.existsSync(path.join(out, 'data', 'articles', 'it-test.md')));
   assert.ok(fs.existsSync(path.join(out, 'data', 'reports', '2026-12-11.md')));

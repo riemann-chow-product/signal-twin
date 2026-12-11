@@ -174,11 +174,17 @@
     renderEvents(monitor);
   }
 
+  async function loadMonitor() {
+    for (const path of ['./monitor.json', './api/monitor.json']) {
+      const response = await fetch(path, { cache: 'no-store' });
+      if (response.ok) return response.json();
+    }
+    throw new Error('monitor.json not found');
+  }
+
   async function init() {
     try {
-      const response = await fetch('./api/monitor.json', { cache: 'no-store' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      render(await response.json());
+      render(await loadMonitor());
     } catch (error) {
       setText('statAgent', 'STATIC');
       setText('statAgentSub', 'MONITOR SNAPSHOT UNAVAILABLE');
