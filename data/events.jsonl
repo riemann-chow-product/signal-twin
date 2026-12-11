@@ -10,3 +10,9 @@
 {"ts":"2026-12-11T05:46:14.323Z","runId":"run-2a476106","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T08:00:00.000Z"]}
 {"ts":"2026-12-11T05:46:14.323Z","runId":"run-2a476106","stage":"publish","type":"deferred","id":"it-3aac6f998c","scheduledAt":"2026-12-11T08:00:00.000Z"}
 {"ts":"2026-12-11T05:46:14.325Z","runId":"run-2a476106","stage":"pipeline","type":"complete","ok":true,"published":0}
+{"ts":"2026-12-11T06:12:54.949Z","runId":"run-6f9ba3de","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-11T06:12:56.555Z","runId":"run-6f9ba3de","stage":"research","type":"complete","count":30,"stats":{"sources":5,"failed":[],"raw":79}}
+{"ts":"2026-12-11T06:12:56.569Z","runId":"run-6f9ba3de","stage":"plan","type":"complete","source":"heuristic","count":1,"planId":"plan-1796969574948"}
+{"ts":"2026-12-11T06:12:56.773Z","runId":"run-6f9ba3de","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T06:12:00.000Z"]}
+{"ts":"2026-12-11T06:13:00.949Z","runId":"run-6f9ba3de","stage":"publish","type":"failure","id":"it-01c6916ca3","platform":"x","url":null,"error":"✗ ❌ X.com: X bearer token is not configured. Run: content-publisher config set x.bearer-token <USER_ACCESS_TOKEN>\n✗ 💥 全部发布失败\n"}
+{"ts":"2026-12-11T06:13:00.951Z","runId":"run-6f9ba3de","stage":"pipeline","type":"complete","ok":false,"published":1}
