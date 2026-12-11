@@ -62,6 +62,26 @@ jobs:
         with:
           path: _site
 
+      # The repository still has a branch-based Pages build that deploys to the
+      # same `github-pages` environment. It usually finishes a few seconds after
+      # this job and would replace our artifact, dropping monitor-data.js. Wait
+      # for it so the Actions artifact is the deployment that stays active.
+      # Permanent fix: set Settings -> Pages -> Source to "GitHub Actions".
+      - name: Let the branch Pages build finish first
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 12); do
+            state=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?event=dynamic&per_page=20" \
+              | jq -r --arg sha "$GITHUB_SHA" '[.workflow_runs[] | select(.head_sha == $sha)] | first | .status // "none"')
+            case "$state" in
+              completed) echo "Branch Pages build already finished."; break ;;
+              none) [ "$i" -ge 2 ] && break ;;
+            esac
+            sleep 10
+          done
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
