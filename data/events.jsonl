@@ -57,3 +57,9 @@
 {"ts":"2026-12-11T10:46:44.787Z","runId":"run-d2ac8516","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T10:46:00.000Z"]}
 {"ts":"2026-12-11T10:46:51.019Z","runId":"run-d2ac8516","stage":"publish","type":"failure","id":"it-5ecc732715","platform":"wechat","url":null,"error":"✗ ❌ 微信公众号: 获取 access_token 失败: invalid ip 20.51.206.80 ipv6 ::ffff:20.51.206.80, not in whitelist rid: 6b1bd49a-00c63c9e-1723d3cd\n✗ 💥 全部发布失败\n"}
 {"ts":"2026-12-11T10:46:51.021Z","runId":"run-d2ac8516","stage":"pipeline","type":"complete","ok":false,"published":1}
+{"ts":"2026-12-11T10:49:03.500Z","runId":"run-7b2a819b","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-11T10:49:05.623Z","runId":"run-7b2a819b","stage":"research","type":"complete","count":30,"stats":{"sources":5,"failed":[],"raw":79}}
+{"ts":"2026-12-11T10:49:05.638Z","runId":"run-7b2a819b","stage":"plan","type":"complete","source":"heuristic","count":2,"planId":"plan-1796986143385"}
+{"ts":"2026-12-11T10:49:05.660Z","runId":"run-7b2a819b","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T10:49:00.000Z"]}
+{"ts":"2026-12-11T10:49:10.961Z","runId":"run-7b2a819b","stage":"publish","type":"failure","id":"it-8ade7ea950","platform":"wechat","url":null,"error":"✗ ❌ 微信公众号: 获取 access_token 失败: invalid ip 74.179.102.124 ipv6 ::ffff:74.179.102.124, not in whitelist rid: 6b1bd526-6a526b36-618fff01\n✗ 💥 全部发布失败\n"}
+{"ts":"2026-12-11T10:49:10.963Z","runId":"run-7b2a819b","stage":"pipeline","type":"complete","ok":false,"published":1}
