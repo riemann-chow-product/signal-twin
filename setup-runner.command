@@ -59,12 +59,13 @@ cd "$DEST"
 ./config.sh --unattended --url "$REPO_URL" --token "$TOKEN" --labels self-hosted,wechat
 
 echo ""
-echo "第 4/4 步：安装为开机自启服务（会要求输入你的 Mac 登录密码）..."
-sudo ./svc.sh install
-sudo ./svc.sh start
+echo "第 4/4 步：安装为开机自启服务..."
+# runner 以普通用户注册，服务装到 ~/Library/LaunchAgents，不能加 sudo（会报 Must not run with sudo）。
+./svc.sh install
+./svc.sh start
 
 echo ""
 echo "==> 完成！runner 已在后台运行并开机自启。"
 echo "    在线状态：$RUNNERS_PAGE"
 echo "    现在可以去 SignalTwin 任务页「直接运行」勾上微信发一条试试。"
-echo "    停止/卸载：cd $DEST && sudo ./svc.sh stop（或 uninstall）"
+echo "    停止/卸载：cd $DEST && ./svc.sh stop（或 uninstall）"
