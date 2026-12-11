@@ -110,7 +110,7 @@ gh workflow run auto-publish.yml \
 ```
 
 - **涨粉目标**：`targetGain` 是净增，`deadlineDays` 是期限。运行后会自动记录起始时间，用 `metrics import` 更新当前粉丝数即可看到「需要速度 / 实际速度 / 预计达成」。
-- **发文量**：`postsPerDay` 与 `publishing.maxPerDay` 取较小值，避免突发刷屏；`minIntervalMinutes` 和 `quietHours` 控制节奏。
+- **发文量**：`postsPerDay` 与 `publishing.maxPerDay` 取较小值，避免突发刷屏；`minIntervalMinutes` 和 `quietHours` 控制节奏。`publishing.timezone`（默认 `Asia/Shanghai`）决定静默时段按哪个时区解释，因此 UTC 的托管 runner 与你本机的行为一致。
 - **大 V 互动**：默认 `interaction.enabled=false`，且 `mode=manual` 只生成 Markdown 清单；要真调 X 写接口必须同时设置 `enabled=true`、`mode=auto`、`allowAutoInteract=true`，并只允许白名单账号，且不会发私信。
 
 ## 命令

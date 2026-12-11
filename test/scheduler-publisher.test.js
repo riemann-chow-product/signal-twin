@@ -43,6 +43,46 @@ test('scheduler respects daily quota and spacing', () => {
   assert.equal(selectTasks({ plan, config, state: {}, daily: { postCount: 2 }, now }).length, 0);
 });
 
+test('quiet hours follow the configured timezone', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'st-tz-'));
+  const base = makeConfig(dir);
+  const now = new Date('2026-12-11T05:46:00.000Z'); // 13:46 Asia/Shanghai
+
+  const beijing = loadConfig({
+    path: path.resolve(__dirname, '../config/example.json'),
+    env: {},
+    overrides: {
+      paths: base.paths,
+      publishing: {
+        quietHours: [{ start: '23:00', end: '08:00' }],
+        timezone: 'Asia/Shanghai',
+        minIntervalMinutes: 60,
+        maxPerDay: 3,
+      },
+      goals: { postsPerDay: 2 },
+    },
+  });
+  const tasks = selectTasks({ plan, config: beijing, state: {}, daily: { postCount: 0 }, now });
+  assert.equal(tasks[0].scheduledAt, now.toISOString());
+
+  const utc = loadConfig({
+    path: path.resolve(__dirname, '../config/example.json'),
+    env: {},
+    overrides: {
+      paths: base.paths,
+      publishing: {
+        quietHours: [{ start: '23:00', end: '08:00' }],
+        timezone: 'UTC',
+        minIntervalMinutes: 60,
+        maxPerDay: 3,
+      },
+      goals: { postsPerDay: 2 },
+    },
+  });
+  const utcTasks = selectTasks({ plan, config: utc, state: {}, daily: { postCount: 0 }, now });
+  assert.equal(utcTasks[0].scheduledAt, '2026-12-11T08:00:00.000Z');
+});
+
 test('generated article passes QA rules', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'st-article-'));
   const config = makeConfig(dir);

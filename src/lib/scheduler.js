@@ -17,18 +17,18 @@ function goalUrgency(config, state = {}, now = new Date()) {
   return clamp(requiredPerDay / Math.max(actualPerDay, 0.05), 0.6, 2.5);
 }
 
-function nextOpenDate(date, quietHours = []) {
+function nextOpenDate(date, quietHours = [], timeZone = '') {
   const result = new Date(date);
   result.setSeconds(0, 0);
   for (let minutes = 0; minutes < 48 * 60; minutes += 1) {
-    if (!isQuietHour(minutesOfDay(result), quietHours)) return result;
+    if (!isQuietHour(minutesOfDay(result, timeZone), quietHours)) return result;
     result.setTime(result.getTime() + 60000);
   }
   return result;
 }
 
-function pushOutOfQuiet(date, quietHours) {
-  return nextOpenDate(date, quietHours);
+function pushOutOfQuiet(date, quietHours, timeZone = '') {
+  return nextOpenDate(date, quietHours, timeZone);
 }
 
 function selectTasks({ plan, config, state = {}, daily, now = new Date() }) {
@@ -61,12 +61,13 @@ function selectTasks({ plan, config, state = {}, daily, now = new Date() }) {
     })
     .sort((a, b) => b.scheduleScore - a.scheduleScore);
 
-  let slot = pushOutOfQuiet(new Date(now.getTime()), config.publishing.quietHours);
+  const timeZone = config.publishing.timezone || '';
+  let slot = pushOutOfQuiet(new Date(now.getTime()), config.publishing.quietHours, timeZone);
   const interval = Math.max(1, Number(config.publishing.minIntervalMinutes || 60));
 
   return scored.slice(0, remaining).map((item) => {
     const scheduledAt = slot.toISOString();
-    slot = pushOutOfQuiet(new Date(slot.getTime() + interval * 60000), config.publishing.quietHours);
+    slot = pushOutOfQuiet(new Date(slot.getTime() + interval * 60000), config.publishing.quietHours, timeZone);
     return { ...item, scheduledAt };
   });
 }

@@ -182,6 +182,7 @@ function fillConfig(config) {
   $('#minInterval').value = config.publishing?.minIntervalMinutes ?? 90;
   const quiet = (config.publishing?.quietHours || []).map((r) => `${r.start}-${r.end}`).join(', ');
   $('#quietHours').value = quiet;
+  $('#publishTimezone').value = config.publishing?.timezone || 'Asia/Shanghai';
   $$('.platforms input').forEach((box) => { box.checked = (g.platforms || []).includes(box.value); });
 
   const i = config.interaction || {};
@@ -249,6 +250,7 @@ function collectPatch() {
       maxPerDay: Number($('#maxPerDay').value) || 1,
       minIntervalMinutes: Number($('#minInterval').value) || 1,
       quietHours: parseQuiet($('#quietHours').value),
+      timezone: $('#publishTimezone').value.trim() || 'Asia/Shanghai',
       send: $('#sendEnabled').checked,
     },
     interaction: {

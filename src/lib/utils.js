@@ -19,8 +19,23 @@ function dayKey(date = new Date()) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function minutesOfDay(date = new Date()) {
-  return date.getHours() * 60 + date.getMinutes();
+function minutesOfDay(date = new Date(), timeZone = '') {
+  const local = date.getHours() * 60 + date.getMinutes();
+  if (!timeZone) return local;
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(date);
+    const hour = Number(parts.find((part) => part.type === 'hour')?.value);
+    const minute = Number(parts.find((part) => part.type === 'minute')?.value);
+    if (!Number.isFinite(hour) || !Number.isFinite(minute)) return local;
+    return (hour % 24) * 60 + minute;
+  } catch (_) {
+    return local;
+  }
 }
 
 function parseHHMM(value) {

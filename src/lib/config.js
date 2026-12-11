@@ -50,6 +50,7 @@ const DEFAULT_CONFIG = {
     tags: [],
     maxPerDay: 3,
     minIntervalMinutes: 90,
+    timezone: 'Asia/Shanghai',
     quietHours: [{ start: '23:00', end: '08:00' }],
     maxRetries: 2,
   },

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5
+
+- Fixed quiet-hour scheduling on UTC hosted runners by interpreting `publishing.quietHours` in the configured `publishing.timezone` (default `Asia/Shanghai`).
+- Added a timezone field to the web console settings.
+- Updated bilingual READMEs to document timezone-aware quiet hours.
+
 ## 0.3.4
 
 - Added a root `index.html` so the custom domain shows a SignalTwin dashboard-style homepage instead of the rendered README.

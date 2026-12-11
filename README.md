@@ -110,7 +110,7 @@ The full example is [`config/example.json`](./config/example.json). The three mo
 ```
 
 - **Follower goal**: `targetGain` is net growth and `deadlineDays` is the deadline. The start time is recorded automatically; use `metrics import` to update the current count and see required pace, actual pace, and projection.
-- **Post volume**: the effective limit is the smaller of `postsPerDay` and `publishing.maxPerDay`. `minIntervalMinutes` and `quietHours` control the rhythm.
+- **Post volume**: the effective limit is the smaller of `postsPerDay` and `publishing.maxPerDay`. `minIntervalMinutes` and `quietHours` control the rhythm; `publishing.timezone` (default `Asia/Shanghai`) decides how the quiet-hour clock is interpreted, so hosted runners in UTC behave the same as your local machine.
 - **Interactions**: `interaction.enabled=false` by default, and `mode=manual` only produces a Markdown checklist. Real X write actions require `enabled=true`, `mode=auto`, and `allowAutoInteract=true`, allow whitelisted accounts only, and never send DMs.
 
 ## Commands
