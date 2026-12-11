@@ -70,6 +70,7 @@ button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 a { color: var(--accent); }
 code, .eyebrow, .crumb, .badge, .nav-group, .version, .stat .label, .stat .sub, .hero-meta { font-family: var(--mono); }
+code { background: rgba(79, 227, 255, .12); color: #8ceeff; padding: 1px 6px; border-radius: 5px; font-size: .92em; }
 .hidden { display: none !important; }
 ::selection { background: rgba(79, 227, 255, .3); color: #04121c; }
 :focus-visible { outline: 2px solid rgba(79, 227, 255, .7); outline-offset: 2px; }
