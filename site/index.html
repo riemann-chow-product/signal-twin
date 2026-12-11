@@ -49,19 +49,9 @@
     .run-status.error { border-color: rgba(255,125,150,.4); background: rgba(255,125,150,.08); color: #ffb3c3; }
     .run-status.ok { border-color: rgba(74,222,155,.4); background: rgba(74,222,155,.08); color: #9df3c9; }
     .run-status-text { min-width: 0; word-break: break-word; }
-    .schedule-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 6px 0 18px; }    .schedule-tile {
-      border: 1px solid #2d4a6f; border-radius: 11px; padding: 16px 18px;
-      background: linear-gradient(165deg, rgba(36,60,95,.92), rgba(20,36,60,.95));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
-      position: relative; overflow: hidden;
-    }
-    .schedule-tile::after { content: ""; position: absolute; right: -24px; top: -24px; width: 84px; height: 84px; border: 1px solid rgba(79,227,255,.16); border-radius: 50%; }
-    .schedule-tile .label { color: #9fb9d5; font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: .12em; }
-    .schedule-tile .value { color: #fbfdff; font-family: var(--mono); font-size: 26px; font-weight: 800; margin-top: 6px; letter-spacing: -.5px; }
-    .schedule-tile .sub { color: #b3c8de; font-size: 13px; margin-top: 4px; }
     @media (max-width: 900px) {
       .site-main { padding: 24px 18px 56px; }
-      .site-grid-3, .site-grid-2, .schedule-grid { grid-template-columns: 1fr; }
+      .site-grid-3, .site-grid-2 { grid-template-columns: 1fr; }
       .pat-row { flex-direction: column; align-items: stretch; gap: 8px; }
       .pat-row .btn { align-self: flex-start; }
     }
@@ -91,8 +81,8 @@
         <a class="nav-item" href="../"><span>◈</span> 总览</a>
         <a class="nav-item" href="../#pipeline"><span>⇄</span> 发布监控</a>
         <div class="nav-group">CONTROL</div>
-        <a class="nav-item active" data-nav="task" href="./"><span>◎</span> 提交任务</a>
-        <a class="nav-item" data-nav="schedule" href="#schedule"><span>◷</span> 定时调度</a>
+        <a class="nav-item active" href="./"><span>◎</span> 提交任务</a>
+        <a class="nav-item" href="./schedule.html"><span>◷</span> 定时调度</a>
         <div class="nav-group">ARCHIVE</div>
         <a class="nav-item" href="../README.md"><span>▤</span> 文档</a>
         <a class="nav-item" href="https://github.com/riemann-chow-product/signal-twin"><span>≡</span> 源代码</a>
@@ -101,7 +91,7 @@
       <div class="sidebar-foot">
         <div class="health"><i></i><span>ONLINE</span></div>
         <div class="muted path">STATIC TASK CONSOLE</div>
-        <div class="version">v0.3.9 // GITHUB PAGES</div>
+        <div class="version">v0.3.10 // GITHUB PAGES</div>
       </div>
     </aside>
 
@@ -111,7 +101,7 @@
           <div class="topbar-copy">
             <div class="crumb">SIGNALTWIN <span class="slash">/</span> <span style="color:var(--accent)">TASK CONSOLE</span></div>
             <h1>提交任务</h1>
-            <p>填写参数后打开 GitHub Issue，提交后由 Actions 执行。</p>
+            <p>两种提交方式，参数是同一份：生成 Issue 交给 Actions，或用 Token 直接触发。</p>
           </div>
           <div class="top-actions">
             <a class="btn ghost" href="../#pipeline">发布监控</a>
@@ -119,87 +109,96 @@
           </div>
         </header>
 
-        <section class="card site-form" id="task">
-          <div class="card-head">
-            <h2>任务参数</h2>
-            <span class="badge">ISSUE → ACTIONS</span>
-          </div>
-          <label>本轮任务描述
-            <textarea id="brief" placeholder="例如：围绕 MCP 安全边界写一条，重点讲权限模型和审计"></textarea>
-          </label>
-          <div class="site-grid-3">
-            <label>发文条数<input id="posts" type="number" min="0" max="50" value="1"></label>
-            <label>涨粉目标（净增）<input id="targetGain" type="number" min="0" value="500"></label>
-            <label>期限（天）<input id="deadlineDays" type="number" min="1" value="30"></label>
-          </div>
-          <div class="site-grid-2">
-            <label>每天互动数<input id="interactions" type="number" min="0" value="0"></label>
-            <label>模型（留空用默认）<input id="model" placeholder="例如：gpt-4.1-mini"></label>
-          </div>
-          <label>发布平台</label>
-          <div class="site-platforms">
-            <label><input type="checkbox" class="platform" value="wechat" checked> 微信公众号（草稿箱）</label>
-            <label><input type="checkbox" class="platform" value="x" checked> X</label>
-            <label><input type="checkbox" class="platform" value="zhihu"> 知乎</label>
-            <label><input type="checkbox" class="platform" value="csdn"> CSDN</label>
-          </div>
-          <label class="site-switch"><input type="checkbox" id="dryRun" checked> 演练模式：只生成文章，不真实发布</label>
-          <p class="site-note warn">建议先用演练模式确认文章质量；取消勾选后会真实调用发布器。</p>
-        </section>
+        <div class="mode-tabs" role="tablist" aria-label="提交方式">
+          <button class="mode-tab active" type="button" role="tab" aria-selected="true" data-mode="issue" id="tabIssue">
+            <b>填参数模式</b>
+            <span>填好参数生成 GitHub Issue，提交后由 Actions 执行；不需要任何 Token。</span>
+          </button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="dispatch" id="tabDispatch">
+            <b>直接运行</b>
+            <span>用 fine-grained Token 直接触发 workflow_dispatch，少一次跳转和手动提交。</span>
+          </button>
+        </div>
 
-        <section class="card">
-          <div class="card-head">
-            <h2>将提交的任务</h2>
-            <span class="badge scheduled">PREVIEW</span>
+        <section class="mode-panel active" id="panel-issue" role="tabpanel" aria-labelledby="tabIssue">
+          <div class="card">
+            <div class="card-head">
+              <h2>任务参数</h2>
+              <span class="badge">ISSUE → ACTIONS</span>
+            </div>
+            <div class="site-form" id="taskForm">
+              <label>本轮任务描述
+                <textarea data-field="brief" placeholder="例如：围绕 MCP 安全边界写一条，重点讲权限模型和审计"></textarea>
+              </label>
+              <div class="site-grid-3">
+                <label>发文条数<input data-field="posts" type="number" min="0" max="50" value="1"></label>
+                <label>涨粉目标（净增）<input data-field="targetGain" type="number" min="0" value="500"></label>
+                <label>期限（天）<input data-field="deadlineDays" type="number" min="1" value="30"></label>
+              </div>
+              <div class="site-grid-2">
+                <label>每天互动数<input data-field="interactions" type="number" min="0" value="0"></label>
+                <label>模型（留空用默认）<input data-field="model" placeholder="例如：gpt-4.1-mini"></label>
+              </div>
+              <label>发布平台</label>
+              <div class="site-platforms">
+                <label><input type="checkbox" data-platform value="wechat" checked> 微信公众号（草稿箱）</label>
+                <label><input type="checkbox" data-platform value="x" checked> X</label>
+                <label><input type="checkbox" data-platform value="zhihu"> 知乎</label>
+                <label><input type="checkbox" data-platform value="csdn"> CSDN</label>
+              </div>
+              <label class="site-switch"><input type="checkbox" data-field="dryRun" checked> 演练模式：只生成文章，不真实发布</label>
+              <p class="site-note warn">建议先用演练模式确认文章质量；取消勾选后会真实调用发布器。</p>
+            </div>
           </div>
-          <pre class="site-preview" id="preview"></pre>
-          <div class="site-actions">
-            <button class="btn primary" id="submitBtn">在 GitHub 提交任务</button>
-            <button class="btn ghost" id="copyBtn">复制 JSON</button>
-            <button class="btn ghost" id="resetBtn">重置</button>
-          </div>
-          <p class="site-note" id="status">提交需要登录 GitHub。只有被授权的用户提交的任务才会真正执行。</p>        </section>
 
-        <section class="card" id="dispatch">
-          <div class="card-head">
-            <h2>直接运行</h2>
-            <span class="badge">WORKFLOW_DISPATCH</span>
-          </div>
-          <p class="site-note">不走 Issue：参数直接触发 <code>auto-publish.yml</code>，少一次跳转和手动提交。</p>
-          <div class="pat-row">
-            <label class="pat-field">GitHub Token（fine-grained，仅本仓库 <code>Actions: read and write</code>）
-              <input id="pat" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
-            </label>
-            <button class="btn ghost small" id="patToggle" type="button">显示</button>
-          </div>
-          <label class="site-switch"><input type="checkbox" id="rememberPat" checked> 记住在本机浏览器（localStorage，仅此设备）</label>
-          <p class="site-note warn">Token 只存在你自己的浏览器里，不会上传到任何服务器；公共电脑上请勿勾选「记住」。</p>
-          <div class="site-actions">
-            <button class="btn primary" id="runBtn" type="button">直接运行</button>
-            <button class="btn ghost" id="clearPatBtn" type="button">清除 Token</button>
-            <a class="btn ghost" id="runLink" href="https://github.com/riemann-chow-product/signal-twin/actions/workflows/auto-publish.yml" target="_blank" rel="noreferrer">查看运行</a>
-          </div>
-          <div class="run-status" id="runStatus">
-            <span class="pill">IDLE</span>
-            <span class="run-status-text">尚未触发</span>
+          <div class="card">
+            <div class="card-head">
+              <h2>将提交的任务</h2>
+              <span class="badge scheduled">PREVIEW</span>
+            </div>
+            <pre class="site-preview" id="preview"></pre>
+            <div class="site-actions">
+              <button class="btn primary" id="submitBtn" type="button">在 GitHub 提交任务</button>
+              <button class="btn ghost" id="copyBtn" type="button">复制 JSON</button>
+              <button class="btn ghost" id="resetBtn" type="button">重置</button>
+            </div>
+            <p class="site-note" id="status">提交需要登录 GitHub。只有被授权的用户提交的任务才会真正执行。</p>
           </div>
         </section>
 
-        <section class="card" id="schedule">
-          <div class="card-head">
-            <h2>定时调度</h2>
-            <span class="badge">UTC CRON</span>
+        <section class="mode-panel" id="panel-dispatch" role="tabpanel" aria-labelledby="tabDispatch">
+          <div class="card">
+            <div class="card-head">
+              <h2>任务参数</h2>
+              <span class="badge">WORKFLOW_DISPATCH</span>
+            </div>
+            <div class="site-form" id="dispatchFormSlot"></div>
           </div>
-          <div class="schedule-grid">
-            <div class="schedule-tile"><div class="label">DAILY RUN</div><div class="value">08:00</div><div class="sub">Asia/Shanghai</div></div>
-            <div class="schedule-tile"><div class="label">CRON</div><div class="value">0 0 * * *</div><div class="sub">GitHub Actions UTC</div></div>
-            <div class="schedule-tile"><div class="label">STATE</div><div class="value">AUTO</div><div class="sub">state 分支持久化</div></div>
-          </div>
-          <p class="site-note">定时任务由 GitHub Actions 执行，Pages 只负责展示和提交任务。修改 cron、暂停任务或查看详细日志，请进入 Actions 或本地控制台。</p>
-          <div class="site-actions">
-            <a class="btn" href="https://github.com/riemann-chow-product/signal-twin/actions">打开 Actions</a>
-            <a class="btn ghost" href="../docs/github-actions.md">配置说明</a>
-            <a class="btn ghost" href="../#pipeline">返回监控</a>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>直接运行</h2>
+              <span class="badge">FINE-GRAINED PAT</span>
+            </div>
+            <p class="site-note">不走 Issue：参数直接触发 <code>auto-publish.yml</code>。</p>
+            <div class="pat-row">
+              <label class="pat-field">GitHub Token（仅本仓库 <code>Actions: read and write</code>）
+                <input id="pat" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+              </label>
+              <button class="btn ghost small" id="patToggle" type="button">显示</button>
+            </div>
+            <label class="site-switch"><input type="checkbox" id="rememberPat" checked> 记住在本机浏览器（localStorage，仅此设备）</label>
+            <p class="site-note warn">Token 只存在你自己的浏览器里，不会上传到任何服务器；公共电脑上请勿勾选「记住」。</p>
+            <div class="site-actions">
+              <button class="btn primary" id="runBtn" type="button">直接运行</button>
+              <button class="btn ghost" id="clearPatBtn" type="button">清除 Token</button>
+              <button class="btn ghost" id="resetRunBtn" type="button">重置参数</button>
+              <a class="btn ghost" id="runLink" href="https://github.com/riemann-chow-product/signal-twin/actions/workflows/auto-publish.yml" target="_blank" rel="noreferrer">查看运行</a>
+            </div>
+            <div class="run-status" id="runStatus">
+              <span class="pill">IDLE</span>
+              <span class="run-status-text">尚未触发</span>
+            </div>
           </div>
         </section>
 
@@ -214,22 +213,50 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const REPO = 'riemann-chow-product/signal-twin';
+    const PANELS = { issue: 'panel-issue', dispatch: 'panel-dispatch' };
+    const TAB_IDS = { issue: 'tabIssue', dispatch: 'tabDispatch' };
 
-    function collect() {
+    /* 第二份表单由第一份克隆，避免两处 HTML 各改一遍 */
+    const clone = $('taskForm').cloneNode(true);
+    clone.id = 'taskFormDispatch';
+    $('dispatchFormSlot').replaceWith(clone);
+
+    function panelOf(name) {
+      return $(PANELS[name]);
+    }
+
+    function field(panel, name) {
+      return panel.querySelector(`[data-field="${name}"]`);
+    }
+
+    function readTask(panel) {
       return {
-        brief: $('brief').value.trim(),
-        posts: Number($('posts').value) || 0,
-        platforms: [...document.querySelectorAll('.platform:checked')].map((el) => el.value),
-        dry_run: $('dryRun').checked,
-        target_gain: Number($('targetGain').value) || 0,
-        deadline_days: Number($('deadlineDays').value) || 30,
-        interactions: Number($('interactions').value) || 0,
-        model: $('model').value.trim(),
+        brief: field(panel, 'brief').value.trim(),
+        posts: Number(field(panel, 'posts').value) || 0,
+        platforms: [...panel.querySelectorAll('[data-platform]:checked')].map((el) => el.value),
+        dry_run: field(panel, 'dryRun').checked,
+        target_gain: Number(field(panel, 'targetGain').value) || 0,
+        deadline_days: Number(field(panel, 'deadlineDays').value) || 30,
+        interactions: Number(field(panel, 'interactions').value) || 0,
+        model: field(panel, 'model').value.trim(),
       };
     }
 
+    function writeTask(panel, task) {
+      field(panel, 'brief').value = task.brief;
+      field(panel, 'posts').value = task.posts || 1;
+      field(panel, 'targetGain').value = task.target_gain;
+      field(panel, 'deadlineDays').value = task.deadline_days;
+      field(panel, 'interactions').value = task.interactions;
+      field(panel, 'model').value = task.model;
+      field(panel, 'dryRun').checked = task.dry_run;
+      panel.querySelectorAll('[data-platform]').forEach((el) => {
+        el.checked = task.platforms.includes(el.value);
+      });
+    }
+
     function render() {
-      $('preview').textContent = JSON.stringify(collect(), null, 2);
+      $('preview').textContent = JSON.stringify(readTask(panelOf('issue')), null, 2);
     }
 
     function issueUrl(task) {
@@ -244,21 +271,37 @@
       return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
     }
 
-    function setActiveNav() {
-      const isSchedule = window.location.hash === '#schedule';
-      document.querySelectorAll('[data-nav]').forEach((el) => {
-        el.classList.toggle('active', el.dataset.nav === (isSchedule ? 'schedule' : 'task'));
+    /* ---------- tabs ---------- */
+    let mode = 'issue';
+
+    function setMode(next, updateHash = true) {
+      if (!PANELS[next] || next === mode) return;
+      const task = readTask(panelOf(mode));
+      mode = next;
+      writeTask(panelOf(mode), task);
+      Object.keys(PANELS).forEach((key) => {
+        $(PANELS[key]).classList.toggle('active', key === mode);
+        $(TAB_IDS[key]).classList.toggle('active', key === mode);
+        $(TAB_IDS[key]).setAttribute('aria-selected', String(key === mode));
       });
+      render();
+      if (updateHash && window.history.replaceState) {
+        window.history.replaceState(null, '', mode === 'dispatch' ? '#dispatch' : '#issue');
+      }
     }
 
-    ['brief', 'posts', 'targetGain', 'deadlineDays', 'interactions', 'model', 'dryRun'].forEach((id) => {
-      $(id).addEventListener('input', render);
-      $(id).addEventListener('change', render);
+    document.querySelectorAll('.mode-tab').forEach((el) => {
+      el.addEventListener('click', () => setMode(el.dataset.mode));
     });
-    document.querySelectorAll('.platform').forEach((el) => el.addEventListener('change', render));
+
+    /* ---------- shared form events ---------- */
+    document.querySelectorAll('[data-field], [data-platform]').forEach((el) => {
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
 
     $('submitBtn').addEventListener('click', () => {
-      const task = collect();
+      const task = readTask(panelOf('issue'));
       if (!task.brief) {
         $('status').textContent = '请先填写任务描述。';
         $('status').className = 'site-note warn';
@@ -280,17 +323,17 @@
       $('status').className = 'site-note ok';
     });
 
-    $('resetBtn').addEventListener('click', () => {
-      $('brief').value = '';
-      $('posts').value = 1;
-      $('targetGain').value = 500;
-      $('deadlineDays').value = 30;
-      $('interactions').value = 0;
-      $('model').value = '';
-      $('dryRun').checked = true;
-      document.querySelectorAll('.platform').forEach((el) => { el.checked = ['wechat', 'x'].includes(el.value); });
+    function resetAll() {
+      writeTask(panelOf('issue'), {
+        brief: '', posts: 1, platforms: ['wechat', 'x'], dry_run: true,
+        target_gain: 500, deadline_days: 30, interactions: 0, model: '',
+      });
+      writeTask(panelOf('dispatch'), readTask(panelOf('issue')));
       render();
-    });
+    }
+
+    $('resetBtn').addEventListener('click', resetAll);
+    $('resetRunBtn').addEventListener('click', resetAll);
 
     /* ---------- 直接运行：workflow_dispatch ---------- */
     const DISPATCH = window.SignalTwinDispatch;
@@ -342,7 +385,7 @@
     }
 
     $('runBtn').addEventListener('click', async () => {
-      const task = collect();
+      const task = readTask(panelOf('dispatch'));
       if (!task.brief) {
         setRunStatus('请先填写任务描述。', 'error', 'BLOCKED');
         return;
@@ -373,7 +416,7 @@
         setRunStatus('已排队，等待 runner 接单…', 'ok', 'QUEUED');
         await pollRun(token, startedAt);
       } catch (error) {
-        setRunStatus(`请求失败：${error.message}（若为跨域错误，可改用 Issue 方式提交）`, 'error', 'ERROR');
+        setRunStatus(`请求失败：${error.message}（若为跨域错误，可改用填参数模式提交）`, 'error', 'ERROR');
       } finally {
         $('runBtn').disabled = false;
       }
@@ -393,10 +436,12 @@
     });
 
     $('rememberPat').addEventListener('change', persistPat);
-    loadPat();
 
-    window.addEventListener('hashchange', setActiveNav);
-    setActiveNav();
+    /* ---------- boot ---------- */
+    const bootHash = window.location.hash;
+    if (bootHash === '#schedule') window.location.replace('./schedule.html');
+    loadPat();
+    if (bootHash === '#dispatch') setMode('dispatch', false);
     render();
   </script>
 </body>

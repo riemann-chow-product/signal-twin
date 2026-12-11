@@ -91,7 +91,7 @@ gh workflow run auto-publish.yml \
 
 首页的 `#pipeline` 区域现在会展示静态发布监控：它读取由 `deploy-pages.yml` 从 `state` 分支生成的 `monitor-data.js`，展示已发布内容、失败记录、目标进度、事件历史以及文章/日报归档。`monitor.json` 仍会生成，供 API 方式读取。发布工作流会在每次运行后通过 `signal-twin-pages` repository dispatch 自动刷新 Pages。Pages 上只能查看，不能执行管理动作；提交或管理运行请走任务页、GitHub Actions 或本地控制台。
 
-在仓库设置里把 Pages 的 Source 选为 **GitHub Actions** 即可部署。完整步骤见 [`docs/task-page.md`](./docs/task-page.md)。原有的手动、命令行、API 和定时触发方式保持不变。
+在仓库设置里把 Pages 的 Source 选为 **GitHub Actions** 即可部署。任务页用两个 tab 区分「填参数模式」和「直接运行」，定时调度则是独立页面 `site/schedule.html`。完整步骤见 [`docs/task-page.md`](./docs/task-page.md)。原有的手动、命令行、API 和定时触发方式保持不变。
 
 ## 配置
 

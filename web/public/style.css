@@ -614,6 +614,40 @@ th, td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--li
 th { color: #9fb9d5; font-weight: 600; background: rgba(20, 36, 60, .8); letter-spacing: .8px; font-size: 12.5px; }
 td code { background: rgba(79, 227, 255, .12); color: #8ceeff; padding: 2px 6px; border-radius: 5px; }
 
+/* ============ Mode tabs ============ */
+.mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.mode-tab {
+  position: relative;
+  text-align: left;
+  border: 1px solid #2f4d70;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(32, 54, 86, .9), rgba(21, 38, 63, .94));
+  padding: 16px 18px 15px;
+  color: #b9cee3;
+  transition: border-color .18s, box-shadow .18s, transform .18s, background .18s;
+}
+.mode-tab b { display: block; font-family: var(--mono); font-size: 15.5px; font-weight: 700; letter-spacing: .3px; color: #e6f2ff; }
+.mode-tab span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.55; color: #9db4cc; }
+.mode-tab:hover { border-color: #3d628c; transform: translateY(-1px); }
+.mode-tab:hover b { color: #fff; }
+.mode-tab.active {
+  border-color: rgba(79, 227, 255, .55);
+  background: linear-gradient(180deg, rgba(26, 68, 96, .95), rgba(17, 40, 62, .96));
+  box-shadow: 0 0 0 1px rgba(79, 227, 255, .24), 0 20px 44px -24px rgba(79, 227, 255, .8);
+}
+.mode-tab.active b { color: #fff; }
+.mode-tab.active span { color: #c3e6f5; }
+.mode-tab.active::before {
+  content: "";
+  position: absolute;
+  left: 18px; right: 18px; top: 0;
+  height: 2px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+.mode-panel { display: none; }
+.mode-panel.active { display: block; animation: viewIn .22s ease-out; }
+
 /* ============ Overlays ============ */
 .toast {
   position: fixed;
@@ -660,8 +694,7 @@ td code { background: rgba(79, 227, 255, .12); color: #8ceeff; padding: 2px 6px;
   .signal-node::after, .stage::after { display: none; }
 }
 @media (max-width: 760px) {
-  .sidebar { width: 68px; flex-basis: 68px; padding: 16px 8px; }
-  .brand { padding: 2px 3px 14px; justify-content: center; }
+  .sidebar { width: 68px; flex-basis: 68px; padding: 16px 8px; }  .brand { padding: 2px 3px 14px; justify-content: center; }
   .brand-copy { display: none; }
   .nav-group { font-size: 0; padding: 12px 4px 4px; }
   .nav-item { font-size: 0; }
@@ -677,4 +710,5 @@ td code { background: rgba(79, 227, 255, .12); color: #8ceeff; padding: 2px 6px;
   .row-item { grid-template-columns: 1fr; }
   .signal-flow, .pipeline-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topbar h1 { font-size: 26px; }
+  .mode-tabs { grid-template-columns: 1fr; gap: 10px; }
 }

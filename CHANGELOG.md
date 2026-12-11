@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.10
+
+- Split the task console into two tabs: `填参数模式` (GitHub Issue) and `直接运行` (workflow_dispatch). The two forms stay in sync, so switching tabs never loses what you typed.
+- Moved scheduling onto its own page at `site/schedule.html` with its own sidebar entry, instead of a section inside the task page.
+- The schedule page shows cron, timezone, quiet hours, daily caps and the manual-intervention paths.
+- Legacy `#schedule` links redirect to the new page.
+- Added a `mode-tabs` component to the shared stylesheet.
+
 ## 0.3.9
 
 - Added a "直接运行" panel to the static task console that triggers `auto-publish.yml` through `workflow_dispatch`, so tasks no longer have to go through a GitHub Issue.

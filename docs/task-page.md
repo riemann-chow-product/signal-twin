@@ -1,6 +1,11 @@
 # GitHub Pages 任务页
 
-静态任务页在 `site/`，部署后是一个纯前端页面，用来让别人提交发文任务。它**不保存任何发布凭证**：页面只把参数写成 GitHub Issue，Issue 触发 GitHub Actions 执行流水线。
+静态任务页在 `site/`，部署后是纯前端页面，用来提交发文任务。它分两个页面：
+
+- `site/index.html`（提交任务）：两个 tab —— **填参数模式**生成 GitHub Issue，**直接运行**用 PAT 触发 `workflow_dispatch`；
+- `site/schedule.html`（定时调度）：独立页面，展示 cron、时区、静默时段和每日上限，并提供手动干预入口。
+
+页面**不保存任何发布凭证**：Issue 模式不需要凭证，直接运行模式的 PAT 只存在访客自己的浏览器里。
 
 ## 一、启用 Pages
 
@@ -21,11 +26,15 @@
 
 ## 三、别人怎么用
 
-1. 打开 Pages 地址；
+填参数模式（默认 tab）：
+
+1. 打开 Pages 地址的「提交任务」；
 2. 填写任务描述、发文条数、平台、目标和 dry-run；
 3. 点击 **在 GitHub 提交任务**；
 4. 页面会打开预填好的 GitHub 新建 Issue 页面；
 5. 登录 GitHub 并提交 Issue，任务即进入队列。
+
+切到「直接运行」tab 时，参数会跟着一起带过去（两边的表单是同步的），不需要重填。
 
 注意：**不要修改 Issue 标题的 `[signal-twin task]` 前缀**，否则工作流会忽略它。提交后 Actions 会解析 Issue 正文里的 JSON 块。
 

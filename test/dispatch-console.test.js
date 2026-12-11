@@ -95,6 +95,27 @@ test('the task console ships the dispatch helper and never embeds a token', () =
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'site', 'dispatch.js')));
 });
 
+test('the console splits task submission and scheduling into separate pages', () => {
+  const root = path.join(__dirname, '..', 'site');
+  const task = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const schedule = fs.readFileSync(path.join(root, 'schedule.html'), 'utf8');
+
+  // two submission modes live as tabs on the task page
+  assert.match(task, /class="mode-tab active"[^>]*data-mode="issue"/);
+  assert.match(task, /data-mode="dispatch"/);
+  assert.match(task, /id="panel-issue"/);
+  assert.match(task, /id="panel-dispatch"/);
+  // scheduling is its own page, no longer a section of the task page
+  assert.ok(!/id="schedule"/.test(task), 'schedule must not be a section of the task page');
+  assert.match(schedule, /class="nav-item active" href="\.\/schedule\.html"/);
+  assert.match(schedule, /href="\.\/">[\s\S]*提交任务/);
+  // legacy #schedule links still land on the new page
+  assert.match(task, /window\.location\.replace\('\.\/schedule\.html'\)/);
+
+  const home = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(home, /href="\.\/site\/schedule\.html"/);
+});
+
 test('the publish workflow authorizes dispatched runs', () => {
   const yml = fs.readFileSync(
     path.join(__dirname, '..', '.github', 'workflows', 'auto-publish.yml'),
