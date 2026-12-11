@@ -30,6 +30,7 @@ test('toInputs turns the console form into workflow_dispatch strings', () => {
     deadline_days: '14',
     interactions: '3',
     model: 'gpt-4.1-mini',
+    runner: 'self-hosted',
   });
   for (const value of Object.values(inputs)) assert.strictEqual(typeof value, 'string');
 });
@@ -37,10 +38,20 @@ test('toInputs turns the console form into workflow_dispatch strings', () => {
 test('toInputs falls back to safe defaults and keeps dry-run on by default', () => {
   const inputs = dispatch.toInputs({ brief: 'hi', platforms: [] });
   assert.strictEqual(inputs.dry_run, 'true');
-  assert.strictEqual(inputs.platforms, 'wechat,x');
+  assert.strictEqual(inputs.platforms, 'x');
   assert.strictEqual(inputs.posts, '1');
   assert.strictEqual(inputs.deadline_days, '30');
   assert.strictEqual(inputs.model, '');
+  assert.strictEqual(inputs.runner, undefined, 'x-only runs stay on the cloud runner');
+});
+
+test('toInputs routes wechat tasks to the self-hosted runner and honours explicit runner', () => {
+  assert.strictEqual(dispatch.toInputs({ brief: 'a', platforms: ['wechat'] }).runner, 'self-hosted');
+  assert.strictEqual(dispatch.toInputs({ brief: 'a', platforms: ['x'] }).runner, undefined);
+  assert.strictEqual(
+    dispatch.toInputs({ brief: 'a', platforms: ['x'], runner: 'ubuntu-latest' }).runner,
+    'ubuntu-latest',
+  );
 });
 
 test('toInputs truncates long briefs and drops empty platforms', () => {
@@ -126,4 +137,19 @@ test('the publish workflow authorizes dispatched runs', () => {
   // an empty TASK_ALLOWED_USERS must not abort the step under `set -e`
   assert.match(yml, /if \[ -n "\$\{ALLOWED_USERS:-\}" \]; then/);
   assert.match(yml, /Fail when a dispatched task is unauthorized/);
+});
+
+test('the publish workflow supports a self-hosted runner for wechat', () => {
+  const yml = fs.readFileSync(
+    path.join(__dirname, '..', '.github', 'workflows', 'auto-publish.yml'),
+    'utf8',
+  );
+  // the runner input defaults to the cloud runner but can target the local machine
+  assert.match(yml, /runner:\s*$/m);
+  assert.match(yml, /default: "ubuntu-latest"/);
+  assert.match(yml, /runs-on: \$\{\{ inputs\.runner \|\| github\.event\.client_payload\.runner \|\| 'ubuntu-latest' \}\}/);
+  // macOS compatibility: no BSD-hostile jq/base64 -d in the mapping steps
+  assert.match(yml, /Extend PATH \(self-hosted macOS\)/);
+  assert.match(yml, /Decode with node instead of `base64 -d`/);
+  assert.match(yml, /Parse with node instead of jq/);
 });

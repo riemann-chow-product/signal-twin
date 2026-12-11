@@ -14,19 +14,28 @@
     return String(value);
   }
 
+  /** Wechat needs a fixed IP in the platform whitelist, so it must run on the local self-hosted runner. */
+  function pickRunner(platforms) {
+    const list = Array.isArray(platforms) ? platforms : [];
+    return list.includes('wechat') ? 'self-hosted' : '';
+  }
+
   /** GitHub's workflow_dispatch API accepts every input as a string. */
   function toInputs(task) {
     const platforms = Array.isArray(task.platforms) ? task.platforms.filter(Boolean) : [];
-    return {
+    const inputs = {
       brief: asString(task.brief).trim().slice(0, 500),
       posts: asString(task.posts, '1'),
-      platforms: platforms.length ? platforms.join(',') : 'wechat,x',
+      platforms: platforms.length ? platforms.join(',') : 'x',
       dry_run: task.dry_run === false ? 'false' : 'true',
       target_gain: asString(task.target_gain, '500'),
       deadline_days: asString(task.deadline_days, '30'),
       interactions: asString(task.interactions, '0'),
       model: asString(task.model).trim(),
     };
+    const runner = asString(task.runner).trim() || pickRunner(platforms);
+    if (runner) inputs.runner = runner;
+    return inputs;
   }
 
   function workflowApi(repo, suffix) {

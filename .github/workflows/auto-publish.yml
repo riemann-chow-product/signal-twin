@@ -43,6 +43,11 @@ on:
         required: false
         default: ""
         type: string
+      runner:
+        description: "执行 runner。发微信请用 self-hosted（runner IP 才在微信白名单内）"
+        required: false
+        default: "ubuntu-latest"
+        type: string
   # GitHub cron is UTC. 0 0 * * * == 08:00 Beijing time.
   schedule:
     - cron: "0 0 * * *"
@@ -62,11 +67,20 @@ concurrency:
 jobs:
   publish:
     if: github.event_name != 'issues' || startsWith(github.event.issue.title, '[signal-twin task]')
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || github.event.client_payload.runner || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Extend PATH (self-hosted macOS)
+        if: runner.os == 'macOS'
+        run: |
+          for dir in /usr/local/bin /opt/homebrew/bin /opt/anaconda3/bin "$HOME/.local/bin"; do
+            if [ -d "$dir" ]; then
+              printf '%s\n' "$dir" >> "$GITHUB_PATH"
+            fi
+          done
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -156,14 +170,19 @@ jobs:
           model="${TASK_MODEL:-${INPUT_MODEL:-}}"
 
           if [ "$EVENT_NAME" = "repository_dispatch" ]; then
-            brief=$(printf '%s' "$DISPATCH_PAYLOAD" | jq -r '.brief // empty')
-            posts=$(printf '%s' "$DISPATCH_PAYLOAD" | jq -r '.posts // empty')
-            platforms=$(printf '%s' "$DISPATCH_PAYLOAD" | jq -r '.platforms // empty')
-            dry_run=$(printf '%s' "$DISPATCH_PAYLOAD" | jq -r '.dry_run // empty')
-            target_gain=$(printf '%s' "$DISPATCH_PAYLOAD" | jq -r '.target_gain // empty')
-            deadline_days=$(printf '%s' "$DISPATCH_PAYLOAD" | jq -r '.deadline_days // empty')
-            interactions=$(printf '%s' "$DISPATCH_PAYLOAD" | jq -r '.interactions // empty')
-            model=$(printf '%s' "$DISPATCH_PAYLOAD" | jq -r '.model // empty')
+            # Parse with node instead of jq so macOS self-hosted runners work too.
+            eval "$(printf '%s' "$DISPATCH_PAYLOAD" | node -e '
+              let s = "";
+              process.stdin.on("data", (d) => { s += d; });
+              process.stdin.on("end", () => {
+                let payload = {};
+                try { payload = JSON.parse(s || "{}"); } catch (err) { payload = {}; }
+                for (const key of ["brief","posts","platforms","dry_run","target_gain","deadline_days","interactions","model"]) {
+                  const value = String(payload[key] ?? "").replace(/[\n\r]/g, " ");
+                  process.stdout.write(key + "=" + JSON.stringify(value) + "\n");
+                }
+              });
+            ')"
           fi
 
           posts="${posts:-1}"
@@ -229,11 +248,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets
+          # Decode with node instead of `base64 -d` so macOS self-hosted runners work too.
+          decode_b64() {
+            node -e 'process.stdout.write(Buffer.from(process.env.B64_VALUE, "base64"))'
+          }
           if [ -n "${WECHAT_FOLLOW_PNG_B64}" ]; then
-            printf '%s' "$WECHAT_FOLLOW_PNG_B64" | base64 -d > assets/wechat-follow.png
+            B64_VALUE="$WECHAT_FOLLOW_PNG_B64" decode_b64 > assets/wechat-follow.png
           fi
           if [ -n "${COVER_JPG_B64}" ]; then
-            printf '%s' "$COVER_JPG_B64" | base64 -d > assets/cover.jpg
+            B64_VALUE="$COVER_JPG_B64" decode_b64 > assets/cover.jpg
           fi
           if [ ! -f assets/wechat-follow.png ]; then
             node scripts/generate-fallback-follow-image.js assets/wechat-follow.png

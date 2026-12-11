@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.13
+
+- `auto-publish.yml` now accepts a `runner` workflow_dispatch input (default `ubuntu-latest`) and computes `runs-on` from it (`inputs.runner || client_payload.runner || 'ubuntu-latest'`), so dispatched tasks can land on the local self-hosted runner whose IP is in WeChat's whitelist.
+- The task console auto-routes any task with WeChat checked to the `self-hosted` runner via `site/dispatch.js` (`pickRunner`); X-only tasks stay on the cloud runner. Empty platforms now default to `x` instead of `wechat,x` to avoid dispatching WeChat onto a cloud runner by accident.
+- macOS self-hosted compatibility: a PATH step registers `/usr/local/bin`, `/opt/homebrew/bin`, `/opt/anaconda3/bin`, `~/.local/bin`; the payload mapper and base64 asset decoding now use `node` instead of `jq` / `base64 -d` (BSD-hostile).
+- Added `setup-runner.command`: a double-click installer that downloads the latest runner, registers it with labels `self-hosted,wechat` and installs it as a launchd service.
+
 ## 0.3.12
 
 - Split publishing by platform: GitHub Actions keeps publishing X only (its default task platform is now `x`, since hosted runner IPs can never pass WeChat's IP whitelist), while WeChat drafts are produced by a local run with a fixed home IP.

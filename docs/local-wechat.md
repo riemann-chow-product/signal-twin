@@ -68,3 +68,26 @@ launchctl bootout gui/$(id -u)/com.riemannchow.signal-twin-wechat
   任务参数即可，代码无需改动。
 - 本地与 Actions 各自维护一份 `data/` 状态（本地的不推 `state` 分支），互不干扰；
   Pages 监控读取的是 Actions 侧的 `state` 分支，因此公众号草稿暂不会出现在监控里。
+
+## 五、更推荐的方式：self-hosted runner（v0.3.13 起）
+
+自 0.3.13 起，不必再手动在终端跑本地任务：在本机装一个 GitHub **self-hosted runner**，
+「直接运行」勾微信时任务会自动派发到本机执行，状态、日志、Pages 监控全部走 Actions 链路。
+
+**安装（一次性）：** 在仓库目录 Finder 双击 `setup-runner.command`，按提示粘贴注册 token
+（在 `Settings → Actions → Runners → New self-hosted runner` 页面取，token 一次性、约 1 小时过期）。
+脚本会自动下载 runner、以 `self-hosted,wechat` 标签注册并安装成开机自启服务。
+
+**工作流如何选 runner：**
+
+- `auto-publish.yml` 新增 `runner` 输入（默认 `ubuntu-latest`），
+  `runs-on: inputs.runner || client_payload.runner || 'ubuntu-latest'`；
+- 页面勾了微信 → `site/dispatch.js` 自动带 `runner: self-hosted`；
+- 只勾 X → 仍走 GitHub 云端 runner，不受本机开关机影响。
+
+**注意事项：**
+
+- 勾微信的任务在本机执行，Mac 关机或睡眠时任务会一直排队（`QUEUED`），醒来后会继续跑；
+- workflow 里的 macOS 兼容已处理：PATH 补 `/usr/local/bin`、`/opt/homebrew/bin`、
+  `/opt/anaconda3/bin`，`jq`/`base64 -d` 均改为 node 实现；
+- 日常本地手动跑（`scripts/run-local.sh`）仍然可用，两种方式互不冲突。
