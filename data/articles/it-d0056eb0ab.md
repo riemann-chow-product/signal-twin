@@ -6,11 +6,11 @@ tags: ["Agentic AI","AI","架构"]
 date: 2026-12-11
 ---
 
-![关注公众号](/home/runner/work/signal-twin/signal-twin/assets/wechat-follow.png)
+![关注公众号](/Users/zhoupeng/actions-runner/_work/signal-twin/signal-twin/assets/wechat-follow.png)
 
-> 本轮任务：Agent落地难，最后一公里到底卡在哪里。结合「Ask HN: Feeling impostor syndro…」，我的判断是：
+> 本轮任务：Agent落地难，最后一公里到底卡在哪里。结合「Show HN: Irtex – Offline web lo…」，我的判断是：
 
-我最近看到的背景材料是：[Ask HN: Feeling impostor …](https://news.ycombinator.com/item?id=50848785)、[gutcheck: Workspace-wide …](https://github.com/asafelobotomy/gutcheck)。下面只讲我自己的判断。
+我最近看到的背景材料是：[Show HN: Irtex – Offline …](https://github.com/xqtrai/irtex)、[Show HN: CTL, ACL for pri…](https://nsa.tech)。下面只讲我自己的判断。
 
 ## 先看结论
 
@@ -19,7 +19,7 @@ date: 2026-12-11
 
 ## 具体发生了什么
 
-用「Ask HN: Feeling impostor syndrome as an a…」作为具体证据
+用「Show HN: Irtex – Offline web log triage f…」作为具体证据
 
 
 ## 我的判断
