@@ -71,7 +71,14 @@ class Pipeline {
     const actionCap = Number(this.config.safety.maxActionsPerDay || 20);
     const scheduled = daily.actions >= actionCap
       ? []
-      : selectTasks({ plan, config: this.config, state: stateForPlanning, daily, now });
+      : selectTasks({
+          plan,
+          config: this.config,
+          state: stateForPlanning,
+          daily,
+          now,
+          maxPosts: Number(this.config.runtime?.maxPosts || 0),
+        });
     this.store.appendEvent({ runId, stage: 'schedule', type: 'complete', count: scheduled.length, scheduledAt: scheduled.map((task) => task.scheduledAt) });
 
     this.logger?.stage('publish');

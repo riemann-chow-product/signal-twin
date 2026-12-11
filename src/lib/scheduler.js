@@ -31,13 +31,17 @@ function pushOutOfQuiet(date, quietHours, timeZone = '') {
   return nextOpenDate(date, quietHours, timeZone);
 }
 
-function selectTasks({ plan, config, state = {}, daily, now = new Date() }) {
+function selectTasks({ plan, config, state = {}, daily, now = new Date(), maxPosts = 0 }) {
   const cap = Math.min(
     Number(config.publishing.maxPerDay || 1),
     Number(config.goals.postsPerDay || 0),
   );
   const posted = daily?.postCount || 0;
-  const remaining = Math.max(0, cap - posted);
+  // `maxPosts` is the per-run "发几条" limit from the task payload. It overrides
+  // the daily budget: without it, a morning post would eat the whole quota of an
+  // afternoon dispatch (schedule count 0, nothing published).
+  const perRun = Number(maxPosts || 0);
+  const remaining = perRun > 0 ? perRun : Math.max(0, cap - posted);
   if (!remaining || !plan?.items?.length) return [];
 
   const urgency = goalUrgency(config, state, now);

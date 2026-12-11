@@ -23,8 +23,9 @@ test('applyTask maps task inputs onto config', () => {
     TASK_TAGS: 'AI, MCP',
   });
   assert.equal(config.runtime.brief, '用 3 篇讲清楚 MCP 的安全边界');
-  assert.equal(config.goals.postsPerDay, 3);
-  assert.equal(config.publishing.maxPerDay, 3);
+  assert.equal(config.runtime.maxPosts, 3, 'posts is a per-run limit');
+  assert.equal(config.goals.postsPerDay, 2, 'daily budget stays untouched');
+  assert.equal(config.publishing.maxPerDay, 3, 'daily budget stays untouched');
   assert.deepEqual(config.goals.platforms, ['wechat', 'x']);
   assert.equal(config.goals.followers.targetGain, 800);
   assert.equal(config.goals.followers.deadlineDays, 14);
@@ -33,6 +34,25 @@ test('applyTask maps task inputs onto config', () => {
   assert.equal(config.model.model, 'gpt-4.1-mini');
   assert.deepEqual(config.publishing.tags, ['AI', 'MCP']);
   assert.equal(base.goals.postsPerDay, 2, 'original config is not mutated');
+});
+
+test('scheduler treats task posts as a per-run limit', () => {
+  const { selectTasks } = require('../src/lib/scheduler');
+  const config = loadConfig({
+    path: example,
+    env: {},
+    overrides: {
+      publishing: { quietHours: [], minIntervalMinutes: 60, maxPerDay: 3 },
+      goals: { postsPerDay: 2 },
+    },
+  });
+  const plan = { planId: 'p', items: [{ id: 'a', platform: 'wechat', title: 't', priority: 0.9, tags: [], outline: [], signals: [] }] };
+  // One post earlier today would have zeroed the quota before; per-run limit wins.
+  const tasks = selectTasks({ plan, config, state: {}, daily: { postCount: 1 }, now: new Date('2026-12-10T10:00:00Z'), maxPosts: 1 });
+  assert.equal(tasks.length, 1);
+  // no explicit limit falls back to the daily budget
+  assert.equal(selectTasks({ plan, config, state: {}, daily: { postCount: 1 }, now: new Date('2026-12-10T10:00:00Z') }).length, 1);
+  assert.equal(selectTasks({ plan, config, state: {}, daily: { postCount: 2 }, now: new Date('2026-12-10T10:00:00Z') }).length, 0);
 });
 
 test('applyTask rejects unsupported platforms and bad numbers', () => {

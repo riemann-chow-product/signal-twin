@@ -45,10 +45,10 @@ function applyTask(config, env = process.env) {
   const brief = String(env.TASK_BRIEF || '').replace(/\s+/g, ' ').trim().slice(0, 500);
   if (brief) next.runtime.brief = brief;
 
+  // "posts" is how many items THIS run may publish, not the daily budget.
   const posts = intEnv(env, 'TASK_POSTS', { min: 0, max: 50 });
   if (posts !== undefined) {
-    next.goals.postsPerDay = posts;
-    next.publishing.maxPerDay = Math.max(1, posts);
+    next.runtime.maxPosts = posts;
   }
 
   const platforms = listEnv(env, 'TASK_PLATFORMS');

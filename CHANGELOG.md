@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.11
+
+- Fixed dispatched tasks publishing nothing: "发文条数" was mapped onto the daily posting budget (`goals.postsPerDay` / `publishing.maxPerDay`), so any post made earlier the same day consumed the quota and the scheduler returned zero tasks. It is now a per-run limit (`runtime.maxPosts`) and overrides the daily budget in `selectTasks`.
+- The task form label now reads 发文条数（本轮最多发几条）to match the semantics.
+
 ## 0.3.10
 
 - Split the task console into two tabs: `填参数模式` (GitHub Issue) and `直接运行` (workflow_dispatch). The two forms stay in sync, so switching tabs never loses what you typed.
