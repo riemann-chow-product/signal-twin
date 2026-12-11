@@ -85,6 +85,12 @@ The built-in schedule runs daily at 08:00 Beijing time. First-time setup require
 
 > GitHub Pages cannot run this Node application. Pages can only host static files; execution must happen in Actions, a self-hosted runner, or a cloud host.
 
+## Public task page on GitHub Pages
+
+A static task page lives in [`site/`](./site/index.html). It stores no credentials: the form creates a prefilled GitHub Issue, and the issue-triggered workflow parses the task and runs the pipeline. Set the `TASK_ALLOWED_USERS` secret to control who can actually submit tasks; unauthorized users get an automatic "ignored" comment.
+
+Enable Pages with source **GitHub Actions** to deploy it. Full setup is in [`docs/task-page.md`](./docs/task-page.md) (Chinese). Existing manual, CLI, API, and scheduled triggers still work unchanged.
+
 ## Configuration
 
 The full example is [`config/example.json`](./config/example.json). The three most important parts:

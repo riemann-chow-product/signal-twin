@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3
+
+- Added a static GitHub Pages task console that submits tasks through prefilled GitHub Issues.
+- Extended the publish workflow to accept issue tasks with a fenced JSON payload.
+- Added `TASK_ALLOWED_USERS` authorization and automatic rejection comments for unauthorized users.
+- Added an official Pages deployment workflow and setup documentation.
+
 ## 0.3.2
 
 - Improved dashboard text contrast by brightening secondary and tertiary colors.

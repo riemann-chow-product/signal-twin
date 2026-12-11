@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SignalTwin // Task Console</title>
+  <style>
+    :root {
+      --bg: #060a11;
+      --panel: #0b131e;
+      --line: #1d2b3d;
+      --ink: #eaf3ff;
+      --muted: #a8bcd2;
+      --dim: #849ab4;
+      --accent: #42d9ff;
+      --accent-2: #7c5cff;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(66,217,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(66,217,255,.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      font: 15px/1.65 var(--mono);
+      padding: 32px 20px 60px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 24px; }
+    .crumb { font-size: 11px; letter-spacing: 1.4px; color: var(--dim); }
+    .crumb b { color: var(--accent); }
+    h1 { font-size: 28px; margin: 8px 0 4px; letter-spacing: -.5px; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .card {
+      background: linear-gradient(180deg, rgba(15,26,40,.92), rgba(9,17,26,.92));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .card::before { content: ""; position: absolute; left: 0; top: 0; width: 48px; height: 1px; background: var(--accent); }
+    h2 { font-size: 14px; letter-spacing: .5px; margin: 0 0 16px; }
+    label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    input, textarea, select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #071018;
+      color: var(--ink);
+      font: 13px var(--mono);
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(66,217,255,.12); }
+    input::placeholder, textarea::placeholder { color: #7f97b1; }
+    textarea { resize: vertical; min-height: 90px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .platforms { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+    .platforms label { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--ink); }
+    .platforms input { width: auto; margin: 0; accent-color: var(--accent); }
+    .switch { display: flex; align-items: center; gap: 9px; color: var(--ink); margin: 4px 0 0; }
+    .switch input { width: auto; margin: 0; accent-color: var(--accent); }
+    pre {
+      margin: 0;
+      padding: 16px;
+      background: #071018;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: #cde8f7;
+      font: 12px/1.7 var(--mono);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+    button {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 5px;
+      font: 600 13px var(--mono);
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #041018; box-shadow: 0 0 16px rgba(66,217,255,.18); }
+    button:hover { border-color: var(--accent); }
+    .note { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+    .warn { color: var(--warn); }
+    .ok { color: var(--ok); }
+    footer { color: var(--dim); font-size: 11px; text-align: center; margin-top: 28px; }
+    @media (max-width: 720px) {
+      .grid, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="crumb">SIGNALTWIN <span>/</span> <b>TASK CONSOLE</b></div>
+      <h1>给 SignalTwin 下任务</h1>
+      <p>填写参数后，会打开 GitHub 新建 Issue 页面；提交 Issue 即触发自动发文流水线。</p>
+    </header>
+
+    <div class="card">
+      <h2>任务参数</h2>
+      <label>本轮任务描述
+        <textarea id="brief" placeholder="例如：围绕 MCP 安全边界写一条，重点讲权限模型和审计"></textarea>
+      </label>
+      <div class="grid">
+        <label>发文条数<input id="posts" type="number" min="0" max="50" value="1"></label>
+        <label>涨粉目标（净增）<input id="targetGain" type="number" min="0" value="500"></label>
+        <label>期限（天）<input id="deadlineDays" type="number" min="1" value="30"></label>
+      </div>
+      <div class="grid-2">
+        <label>每天互动数<input id="interactions" type="number" min="0" value="0"></label>
+        <label>模型（留空用默认）<input id="model" placeholder="例如：gpt-4.1-mini"></label>
+      </div>
+      <label>发布平台</label>
+      <div class="platforms">
+        <label><input type="checkbox" class="platform" value="wechat" checked> 微信公众号（草稿箱）</label>
+        <label><input type="checkbox" class="platform" value="x" checked> X</label>
+        <label><input type="checkbox" class="platform" value="zhihu"> 知乎</label>
+        <label><input type="checkbox" class="platform" value="csdn"> CSDN</label>
+      </div>
+      <label class="switch"><input type="checkbox" id="dryRun" checked> 演练模式：只生成文章，不真实发布</label>
+      <p class="note warn">建议先用演练模式确认文章质量；取消勾选后会真实调用发布器。</p>
+    </div>
+
+    <div class="card">
+      <h2>将提交的任务</h2>
+      <pre id="preview"></pre>
+      <div class="actions">
+        <button class="primary" id="submitBtn">在 GitHub 提交任务</button>
+        <button id="copyBtn">复制 JSON</button>
+        <button id="resetBtn">重置</button>
+      </div>
+      <p class="note" id="status">提交需要登录 GitHub。只有被授权的用户提交的任务才会真正执行。</p>
+    </div>
+
+    <footer>SignalTwin // Static task console // Powered by GitHub Issues + Actions</footer>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const REPO = 'riemann-chow-product/signal-twin';
+
+    function collect() {
+      return {
+        brief: $('brief').value.trim(),
+        posts: Number($('posts').value) || 0,
+        platforms: [...document.querySelectorAll('.platform:checked')].map((el) => el.value),
+        dry_run: $('dryRun').checked,
+        target_gain: Number($('targetGain').value) || 0,
+        deadline_days: Number($('deadlineDays').value) || 30,
+        interactions: Number($('interactions').value) || 0,
+        model: $('model').value.trim(),
+      };
+    }
+
+    function render() {
+      $('preview').textContent = JSON.stringify(collect(), null, 2);
+    }
+
+    function issueUrl(task) {
+      const title = `[signal-twin task] ${task.brief.slice(0, 48) || 'New task'}`;
+      const body = [
+        'SignalTwin task payload. Do not edit the JSON block unless you know what you are doing.',
+        '',
+        '```json',
+        JSON.stringify(task, null, 2),
+        '```',
+      ].join('\n');
+      return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    }
+
+    ['brief', 'posts', 'targetGain', 'deadlineDays', 'interactions', 'model', 'dryRun'].forEach((id) => {
+      $(id).addEventListener('input', render);
+      $(id).addEventListener('change', render);
+    });
+    document.querySelectorAll('.platform').forEach((el) => el.addEventListener('change', render));
+
+    $('submitBtn').addEventListener('click', () => {
+      const task = collect();
+      if (!task.brief) {
+        $('status').textContent = '请先填写任务描述。';
+        $('status').className = 'note warn';
+        return;
+      }
+      if (!task.platforms.length) {
+        $('status').textContent = '请至少选择一个发布平台。';
+        $('status').className = 'note warn';
+        return;
+      }
+      window.open(issueUrl(task), '_blank', 'noopener');
+      $('status').textContent = '已打开 GitHub 新建 Issue 页面；提交后任务会自动排队。';
+      $('status').className = 'note ok';
+    });
+
+    $('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('preview').textContent);
+      $('status').textContent = 'JSON 已复制。';
+      $('status').className = 'note ok';
+    });
+
+    $('resetBtn').addEventListener('click', () => {
+      $('brief').value = '';
+      $('posts').value = 1;
+      $('targetGain').value = 500;
+      $('deadlineDays').value = 30;
+      $('interactions').value = 0;
+      $('model').value = '';
+      $('dryRun').checked = true;
+      document.querySelectorAll('.platform').forEach((el) => { el.checked = ['wechat', 'x'].includes(el.value); });
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

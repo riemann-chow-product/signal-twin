@@ -48,9 +48,12 @@ on:
     - cron: "0 0 * * *"
   repository_dispatch:
     types: [signal-twin-task]
+  issues:
+    types: [opened]
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: signal-twin-publish
@@ -58,6 +61,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, '[signal-twin task]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -69,7 +73,46 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Check task authorization
+        id: auth
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ACTOR: ${{ github.event.issue.user.login }}
+          OWNER: ${{ github.repository_owner }}
+          ALLOWED_USERS: ${{ secrets.TASK_ALLOWED_USERS }}
+        run: |
+          set -euo pipefail
+          allowed=true
+          if [ "$EVENT_NAME" = "issues" ]; then
+            allowed=false
+            if [ "$ACTOR" = "$OWNER" ]; then allowed=true; fi
+            IFS=',' read -ra users <<< "${ALLOWED_USERS:-}"
+            for raw in "${users[@]}"; do
+              user="${raw//[[:space:]]/}"
+              if [ -n "$user" ] && [ "$ACTOR" = "$user" ]; then allowed=true; fi
+            done
+          fi
+          echo "allowed=$allowed" >> "$GITHUB_OUTPUT"
+
+      - name: Reject unauthorized task
+        if: github.event_name == 'issues' && steps.auth.outputs.allowed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.event.issue.user.login }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" \
+            --body "Task ignored: @$ACTOR is not in TASK_ALLOWED_USERS. Ask the repository owner to add your GitHub username."
+
+      - name: Parse issue task
+        if: github.event_name == 'issues' && steps.auth.outputs.allowed == 'true'
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node scripts/parse-issue-task.js
+
       - name: Map task payload
+        if: steps.auth.outputs.allowed == 'true'
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_BRIEF: ${{ inputs.brief }}
@@ -83,14 +126,14 @@ jobs:
           DISPATCH_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
         run: |
           set -euo pipefail
-          brief="${INPUT_BRIEF:-}"
-          posts="${INPUT_POSTS:-}"
-          platforms="${INPUT_PLATFORMS:-}"
-          dry_run="${INPUT_DRY_RUN:-}"
-          target_gain="${INPUT_TARGET_GAIN:-}"
-          deadline_days="${INPUT_DEADLINE_DAYS:-}"
-          interactions="${INPUT_INTERACTIONS:-}"
-          model="${INPUT_MODEL:-}"
+          brief="${TASK_BRIEF:-${INPUT_BRIEF:-}}"
+          posts="${TASK_POSTS:-${INPUT_POSTS:-}}"
+          platforms="${TASK_PLATFORMS:-${INPUT_PLATFORMS:-}}"
+          dry_run="${TASK_DRY_RUN:-${INPUT_DRY_RUN:-}}"
+          target_gain="${TASK_TARGET_GAIN:-${INPUT_TARGET_GAIN:-}}"
+          deadline_days="${TASK_DEADLINE_DAYS:-${INPUT_DEADLINE_DAYS:-}}"
+          interactions="${TASK_INTERACTIONS:-${INPUT_INTERACTIONS:-}}"
+          model="${TASK_MODEL:-${INPUT_MODEL:-}}"
 
           if [ "$EVENT_NAME" = "repository_dispatch" ]; then
             brief=$(printf '%s' "$DISPATCH_PAYLOAD" | jq -r '.brief // empty')
@@ -123,11 +166,13 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Restore pipeline state
+        if: steps.auth.outputs.allowed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/state-sync.sh restore
 
       - name: Install content-publisher
+        if: steps.auth.outputs.allowed == 'true'
         run: |
           set -euo pipefail
           git clone --quiet --depth 1 https://github.com/riemann-chow-product/content-publisher.git "$RUNNER_TEMP/content-publisher"
@@ -138,6 +183,7 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
       - name: Configure publishing credentials
+        if: steps.auth.outputs.allowed == 'true'
         env:
           WECHAT_APPID: ${{ secrets.WECHAT_APPID }}
           WECHAT_APPSECRET: ${{ secrets.WECHAT_APPSECRET }}
@@ -156,6 +202,7 @@ jobs:
         run: bash scripts/configure-publisher.sh
 
       - name: Prepare local assets
+        if: steps.auth.outputs.allowed == 'true'
         env:
           WECHAT_FOLLOW_PNG_B64: ${{ secrets.WECHAT_FOLLOW_PNG_BASE64 }}
           COVER_JPG_B64: ${{ secrets.COVER_JPG_B64 }}
@@ -173,12 +220,14 @@ jobs:
           fi
 
       - name: Prepare task config
+        if: steps.auth.outputs.allowed == 'true'
         run: |
           set -euo pipefail
           cp config/example.json config/user.json
           node scripts/apply-action-task.js
 
       - name: Run pipeline
+        if: steps.auth.outputs.allowed == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
@@ -186,7 +235,7 @@ jobs:
         run: node bin/signal-twin.js run --once
 
       - name: Write run summary
-        if: always()
+        if: always() && steps.auth.outputs.allowed == 'true'
         run: |
           {
             echo "## Signal Twin run"
@@ -200,7 +249,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload artifacts
-        if: always()
+        if: always() && steps.auth.outputs.allowed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: signal-twin-run-${{ github.run_number }}
@@ -211,7 +260,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Save pipeline state
-        if: always()
+        if: always() && steps.auth.outputs.allowed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/state-sync.sh save
