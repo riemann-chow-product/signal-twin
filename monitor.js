@@ -77,11 +77,27 @@
       return;
     }
     const status = run.ok ? 'ok' : 'bad';
+    const totals = monitor.totals || {};
     setHtml('lastRunCard', [
       `<div class="monitor-item-head"><span class="monitor-item-title">${escapeHtml(run.runId || 'unknown run')}</span>`,
       `<span class="pill ${status}">${run.ok ? 'SUCCESS' : 'FAILED'}</span></div>`,
       `<div class="monitor-excerpt">发布 ${escapeHtml(run.published ?? 0)} 条 · ${fmt(run.ts)} · dryRun=${run.dryRun ? 'true' : 'false'}</div>`,
+      '<div style="margin-top:12px">',
+      `<div class="goal-line"><span class="key">TOTAL RUNS</span><span class="val">${escapeHtml(totals.runs ?? 0)}</span></div>`,
+      `<div class="goal-line"><span class="key">PUBLISHED</span><span class="val">${escapeHtml(totals.published ?? 0)}</span></div>`,
+      `<div class="goal-line"><span class="key">FAILURES</span><span class="val">${escapeHtml(totals.publishFailure ?? 0)}</span></div>`,
+      `<div class="goal-line"><span class="key">ARTICLES</span><span class="val">${escapeHtml(totals.articles ?? 0)}</span></div>`,
+      '</div>',
     ].join(''));
+  }
+
+  function stageState(event) {
+    if (!event) return 'idle';
+    const type = String(event.type || '').toLowerCase();
+    if (event.error || type === 'failure' || type === 'failed' || type === 'error') return 'failed';
+    if (type === 'start' || type === 'running' || type === 'begin') return 'active';
+    if (type === 'success' || type === 'complete' || type === 'done' || type === 'ok') return 'done';
+    return 'idle';
   }
 
   function renderStages(monitor) {
@@ -98,7 +114,14 @@
         if (event.count !== undefined) detail = `${detail} ${event.count}`;
         if (event.error) detail = 'FAILED';
       }
+      const node = $(id);
       setText(id, detail.slice(0, 24));
+      const card = node?.closest('.signal-node');
+      if (card) {
+        card.classList.remove('done', 'active', 'failed');
+        const state = stageState(event);
+        if (state !== 'idle') card.classList.add(state);
+      }
     }
     setText('monitorMeta', `SNAPSHOT ${fmt(monitor.generatedAt)} · ${monitor.totals?.runs || 0} RUNS`);
   }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.8
+
+- Rebuilt the console theme: layered indigo-navy surfaces instead of near-black panels, brighter borders, cyan/violet accent glow and larger type throughout.
+- Refined the sidebar with grouped navigation, icon tiles, a gradient active state and a gradient top edge.
+- Turned the pipeline stages into highlighted cards and wired `done` / `active` / `failed` states from monitor events so each stage is visually distinct.
+- Moved the static task console onto the shared shell so the full sidebar stays visible when switching between task submission and scheduling.
+- Shortened publication excerpts and clamped them to three lines.
+- Fixed the brand subtitle wrapping and made anchor navigation scroll smoothly.
+
 ## 0.3.7
 
 - Added a static publish monitor to the GitHub Pages homepage at `#pipeline`, showing publications, failures, goal progress, event history and article/report archives.

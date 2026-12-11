@@ -4,148 +4,172 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SignalTwin // Task Console</title>
+  <link rel="stylesheet" href="../web/public/style.css">
   <style>
-    :root {
-      --bg: #060a11;
-      --panel: #0b131e;
-      --line: #1d2b3d;
-      --ink: #eaf3ff;
-      --muted: #a8bcd2;
-      --dim: #849ab4;
-      --accent: #42d9ff;
-      --accent-2: #7c5cff;
-      --ok: #4ade80;
-      --warn: #fbbf24;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    * { box-sizing: border-box; }
-    body {
+    .site-main { padding: 34px 44px 76px; }
+    .site-wrap { max-width: 1100px; margin: 0 auto; }
+    .site-hero { margin-bottom: 22px; }
+    .site-hero h1 { margin: 9px 0 6px; }
+    .site-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .site-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .site-form label { margin-bottom: 16px; }
+    .site-form input, .site-form textarea, .site-form select { font-size: 15px; }
+    .site-form textarea { min-height: 112px; }
+    .site-platforms { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0 18px; }
+    .site-platforms label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ink); font-weight: 500; font-size: 14.5px; }
+    .site-platforms input { width: auto; margin: 0; accent-color: var(--accent); }
+    .site-switch { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 14.5px; margin: 6px 0 0; }
+    .site-switch input { width: auto; margin: 0; accent-color: var(--accent); }
+    .site-actions { display: flex; flex-wrap: wrap; gap: 11px; align-items: center; margin-top: 20px; }
+    .site-note { color: #b3c8de; font-size: 14px; margin: 12px 0 0; line-height: 1.7; }
+    .site-note.warn { color: #ffd684; }
+    .site-note.ok { color: #7df0b8; }
+    .site-preview {
       margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(rgba(66,217,255,.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(66,217,255,.03) 1px, transparent 1px);
-      background-size: 32px 32px;
-      font: 15px/1.65 var(--mono);
-      padding: 32px 20px 60px;
-    }
-    .wrap { max-width: 920px; margin: 0 auto; }
-    header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 24px; }
-    .crumb { font-size: 11px; letter-spacing: 1.4px; color: var(--dim); }
-    .crumb b { color: var(--accent); }
-    h1 { font-size: 28px; margin: 8px 0 4px; letter-spacing: -.5px; }
-    header p { margin: 0; color: var(--muted); font-size: 13px; }
-    .card {
-      background: linear-gradient(180deg, rgba(15,26,40,.92), rgba(9,17,26,.92));
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 22px 24px;
-      margin-bottom: 16px;
-      position: relative;
-    }
-    .card::before { content: ""; position: absolute; left: 0; top: 0; width: 48px; height: 1px; background: var(--accent); }
-    h2 { font-size: 14px; letter-spacing: .5px; margin: 0 0 16px; }
-    label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
-    input, textarea, select {
-      width: 100%;
-      margin-top: 6px;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 5px;
-      background: #071018;
-      color: var(--ink);
-      font: 13px var(--mono);
-      outline: none;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(66,217,255,.12); }
-    input::placeholder, textarea::placeholder { color: #7f97b1; }
-    textarea { resize: vertical; min-height: 90px; }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .platforms { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
-    .platforms label { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--ink); }
-    .platforms input { width: auto; margin: 0; accent-color: var(--accent); }
-    .switch { display: flex; align-items: center; gap: 9px; color: var(--ink); margin: 4px 0 0; }
-    .switch input { width: auto; margin: 0; accent-color: var(--accent); }
-    pre {
-      margin: 0;
-      padding: 16px;
-      background: #071018;
-      border: 1px solid var(--line);
-      border-radius: 5px;
-      color: #cde8f7;
-      font: 12px/1.7 var(--mono);
+      padding: 18px;
+      background: #10203a;
+      border: 1px solid #2b4668;
+      border-radius: 11px;
+      color: #cfe8fa;
+      font: 13.5px/1.8 var(--mono);
       white-space: pre-wrap;
       word-break: break-word;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
     }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
-    button {
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--ink);
-      padding: 10px 16px;
-      border-radius: 5px;
-      font: 600 13px var(--mono);
-      cursor: pointer;
+    .schedule-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 6px 0 18px; }
+    .schedule-tile {
+      border: 1px solid #2d4a6f; border-radius: 11px; padding: 16px 18px;
+      background: linear-gradient(165deg, rgba(36,60,95,.92), rgba(20,36,60,.95));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+      position: relative; overflow: hidden;
     }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #041018; box-shadow: 0 0 16px rgba(66,217,255,.18); }
-    button:hover { border-color: var(--accent); }
-    .note { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
-    .warn { color: var(--warn); }
-    .ok { color: var(--ok); }
-    footer { color: var(--dim); font-size: 11px; text-align: center; margin-top: 28px; }
-    @media (max-width: 720px) {
-      .grid, .grid-2 { grid-template-columns: 1fr; }
+    .schedule-tile::after { content: ""; position: absolute; right: -24px; top: -24px; width: 84px; height: 84px; border: 1px solid rgba(79,227,255,.16); border-radius: 50%; }
+    .schedule-tile .label { color: #9fb9d5; font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: .12em; }
+    .schedule-tile .value { color: #fbfdff; font-family: var(--mono); font-size: 26px; font-weight: 800; margin-top: 6px; letter-spacing: -.5px; }
+    .schedule-tile .sub { color: #b3c8de; font-size: 13px; margin-top: 4px; }
+    @media (max-width: 900px) {
+      .site-main { padding: 24px 18px 56px; }
+      .site-grid-3, .site-grid-2, .schedule-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="crumb">SIGNALTWIN <span>/</span> <b>TASK CONSOLE</b></div>
-      <h1>给 SignalTwin 下任务</h1>
-      <p>填写参数后，会打开 GitHub 新建 Issue 页面；提交 Issue 即触发自动发文流水线。</p>
-    </header>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img">
+            <rect x="1" y="1" width="30" height="30" rx="7" class="logo-frame"></rect>
+            <path d="M5 21c4 0 5-10 10-10s6 10 12 0" class="logo-wave"></path>
+            <circle cx="5" cy="21" r="2.2" class="logo-node"></circle>
+            <circle cx="27" cy="11" r="2.2" class="logo-node"></circle>
+            <path d="M16 4v24" class="logo-split"></path>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <strong>SignalTwin</strong>
+          <span>AUTONOMOUS CONTENT AGENT</span>
+        </div>
+      </div>
 
-    <div class="card">
-      <h2>任务参数</h2>
-      <label>本轮任务描述
-        <textarea id="brief" placeholder="例如：围绕 MCP 安全边界写一条，重点讲权限模型和审计"></textarea>
-      </label>
-      <div class="grid">
-        <label>发文条数<input id="posts" type="number" min="0" max="50" value="1"></label>
-        <label>涨粉目标（净增）<input id="targetGain" type="number" min="0" value="500"></label>
-        <label>期限（天）<input id="deadlineDays" type="number" min="1" value="30"></label>
-      </div>
-      <div class="grid-2">
-        <label>每天互动数<input id="interactions" type="number" min="0" value="0"></label>
-        <label>模型（留空用默认）<input id="model" placeholder="例如：gpt-4.1-mini"></label>
-      </div>
-      <label>发布平台</label>
-      <div class="platforms">
-        <label><input type="checkbox" class="platform" value="wechat" checked> 微信公众号（草稿箱）</label>
-        <label><input type="checkbox" class="platform" value="x" checked> X</label>
-        <label><input type="checkbox" class="platform" value="zhihu"> 知乎</label>
-        <label><input type="checkbox" class="platform" value="csdn"> CSDN</label>
-      </div>
-      <label class="switch"><input type="checkbox" id="dryRun" checked> 演练模式：只生成文章，不真实发布</label>
-      <p class="note warn">建议先用演练模式确认文章质量；取消勾选后会真实调用发布器。</p>
-    </div>
+      <nav class="nav">
+        <div class="nav-group">SYSTEM</div>
+        <a class="nav-item" href="../"><span>◈</span> 总览</a>
+        <a class="nav-item" href="../#pipeline"><span>⇄</span> 发布监控</a>
+        <div class="nav-group">CONTROL</div>
+        <a class="nav-item active" data-nav="task" href="./"><span>◎</span> 提交任务</a>
+        <a class="nav-item" data-nav="schedule" href="#schedule"><span>◷</span> 定时调度</a>
+        <div class="nav-group">ARCHIVE</div>
+        <a class="nav-item" href="../README.md"><span>▤</span> 文档</a>
+        <a class="nav-item" href="https://github.com/riemann-chow-product/signal-twin"><span>≡</span> 源代码</a>
+      </nav>
 
-    <div class="card">
-      <h2>将提交的任务</h2>
-      <pre id="preview"></pre>
-      <div class="actions">
-        <button class="primary" id="submitBtn">在 GitHub 提交任务</button>
-        <button id="copyBtn">复制 JSON</button>
-        <button id="resetBtn">重置</button>
+      <div class="sidebar-foot">
+        <div class="health"><i></i><span>ONLINE</span></div>
+        <div class="muted path">STATIC TASK CONSOLE</div>
+        <div class="version">v0.3.8 // GITHUB PAGES</div>
       </div>
-      <p class="note" id="status">提交需要登录 GitHub。只有被授权的用户提交的任务才会真正执行。</p>
-    </div>
+    </aside>
 
-    <footer>SignalTwin // Static task console // Powered by GitHub Issues + Actions</footer>
+    <main class="main site-main">
+      <div class="site-wrap">
+        <header class="topbar site-hero">
+          <div class="topbar-copy">
+            <div class="crumb">SIGNALTWIN <span class="slash">/</span> <span style="color:var(--accent)">TASK CONSOLE</span></div>
+            <h1>提交任务</h1>
+            <p>填写参数后打开 GitHub Issue，提交后由 Actions 执行。</p>
+          </div>
+          <div class="top-actions">
+            <a class="btn ghost" href="../#pipeline">发布监控</a>
+            <a class="btn primary" href="https://github.com/riemann-chow-product/signal-twin/actions">运行记录</a>
+          </div>
+        </header>
+
+        <section class="card site-form" id="task">
+          <div class="card-head">
+            <h2>任务参数</h2>
+            <span class="badge">ISSUE → ACTIONS</span>
+          </div>
+          <label>本轮任务描述
+            <textarea id="brief" placeholder="例如：围绕 MCP 安全边界写一条，重点讲权限模型和审计"></textarea>
+          </label>
+          <div class="site-grid-3">
+            <label>发文条数<input id="posts" type="number" min="0" max="50" value="1"></label>
+            <label>涨粉目标（净增）<input id="targetGain" type="number" min="0" value="500"></label>
+            <label>期限（天）<input id="deadlineDays" type="number" min="1" value="30"></label>
+          </div>
+          <div class="site-grid-2">
+            <label>每天互动数<input id="interactions" type="number" min="0" value="0"></label>
+            <label>模型（留空用默认）<input id="model" placeholder="例如：gpt-4.1-mini"></label>
+          </div>
+          <label>发布平台</label>
+          <div class="site-platforms">
+            <label><input type="checkbox" class="platform" value="wechat" checked> 微信公众号（草稿箱）</label>
+            <label><input type="checkbox" class="platform" value="x" checked> X</label>
+            <label><input type="checkbox" class="platform" value="zhihu"> 知乎</label>
+            <label><input type="checkbox" class="platform" value="csdn"> CSDN</label>
+          </div>
+          <label class="site-switch"><input type="checkbox" id="dryRun" checked> 演练模式：只生成文章，不真实发布</label>
+          <p class="site-note warn">建议先用演练模式确认文章质量；取消勾选后会真实调用发布器。</p>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>将提交的任务</h2>
+            <span class="badge scheduled">PREVIEW</span>
+          </div>
+          <pre class="site-preview" id="preview"></pre>
+          <div class="site-actions">
+            <button class="btn primary" id="submitBtn">在 GitHub 提交任务</button>
+            <button class="btn ghost" id="copyBtn">复制 JSON</button>
+            <button class="btn ghost" id="resetBtn">重置</button>
+          </div>
+          <p class="site-note" id="status">提交需要登录 GitHub。只有被授权的用户提交的任务才会真正执行。</p>
+        </section>
+
+        <section class="card" id="schedule">
+          <div class="card-head">
+            <h2>定时调度</h2>
+            <span class="badge">UTC CRON</span>
+          </div>
+          <div class="schedule-grid">
+            <div class="schedule-tile"><div class="label">DAILY RUN</div><div class="value">08:00</div><div class="sub">Asia/Shanghai</div></div>
+            <div class="schedule-tile"><div class="label">CRON</div><div class="value">0 0 * * *</div><div class="sub">GitHub Actions UTC</div></div>
+            <div class="schedule-tile"><div class="label">STATE</div><div class="value">AUTO</div><div class="sub">state 分支持久化</div></div>
+          </div>
+          <p class="site-note">定时任务由 GitHub Actions 执行，Pages 只负责展示和提交任务。修改 cron、暂停任务或查看详细日志，请进入 Actions 或本地控制台。</p>
+          <div class="site-actions">
+            <a class="btn" href="https://github.com/riemann-chow-product/signal-twin/actions">打开 Actions</a>
+            <a class="btn ghost" href="../docs/github-actions.md">配置说明</a>
+            <a class="btn ghost" href="../#pipeline">返回监控</a>
+          </div>
+        </section>
+
+        <footer class="muted" style="text-align:center; font-family:var(--mono); font-size:11.5px; margin-top:28px">
+          SignalTwin // Static task console // Powered by GitHub Issues + Actions
+        </footer>
+      </div>
+    </main>
   </div>
 
   <script>
@@ -181,6 +205,13 @@
       return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
     }
 
+    function setActiveNav() {
+      const isSchedule = window.location.hash === '#schedule';
+      document.querySelectorAll('[data-nav]').forEach((el) => {
+        el.classList.toggle('active', el.dataset.nav === (isSchedule ? 'schedule' : 'task'));
+      });
+    }
+
     ['brief', 'posts', 'targetGain', 'deadlineDays', 'interactions', 'model', 'dryRun'].forEach((id) => {
       $(id).addEventListener('input', render);
       $(id).addEventListener('change', render);
@@ -191,23 +222,23 @@
       const task = collect();
       if (!task.brief) {
         $('status').textContent = '请先填写任务描述。';
-        $('status').className = 'note warn';
+        $('status').className = 'site-note warn';
         return;
       }
       if (!task.platforms.length) {
         $('status').textContent = '请至少选择一个发布平台。';
-        $('status').className = 'note warn';
+        $('status').className = 'site-note warn';
         return;
       }
       window.open(issueUrl(task), '_blank', 'noopener');
       $('status').textContent = '已打开 GitHub 新建 Issue 页面；提交后任务会自动排队。';
-      $('status').className = 'note ok';
+      $('status').className = 'site-note ok';
     });
 
     $('copyBtn').addEventListener('click', async () => {
       await navigator.clipboard.writeText($('preview').textContent);
       $('status').textContent = 'JSON 已复制。';
-      $('status').className = 'note ok';
+      $('status').className = 'site-note ok';
     });
 
     $('resetBtn').addEventListener('click', () => {
@@ -222,6 +253,8 @@
       render();
     });
 
+    window.addEventListener('hashchange', setActiveNav);
+    setActiveNav();
     render();
   </script>
 </body>

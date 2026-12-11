@@ -102,7 +102,7 @@ function buildMonitor(stateRoot = 'state-snapshot', siteRoot = '_site', configOv
         twinScore: item.twinScore ?? null,
         validation: item.validation || null,
         articleUrl: articleFile ? stateFileUrl(`articles/${articleFile}`) : null,
-        excerpt: toPlain(body).slice(0, 420),
+        excerpt: toPlain(body).replace(/\s+/g, ' ').trim().slice(0, 200),
       };
     });
 
