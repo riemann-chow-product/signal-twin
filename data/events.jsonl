@@ -34,3 +34,9 @@
 {"ts":"2026-12-11T06:55:11.430Z","runId":"run-946d2a6e","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T06:55:00.000Z"]}
 {"ts":"2026-12-11T06:55:15.556Z","runId":"run-946d2a6e","stage":"publish","type":"failure","id":"it-9029c3dd85","platform":"x","url":null,"error":"✗ ❌ X.com: X API error (403): You are not permitted to use OAuth2 on this endpoint\n✗ 💥 全部发布失败\n"}
 {"ts":"2026-12-11T06:55:15.557Z","runId":"run-946d2a6e","stage":"pipeline","type":"complete","ok":false,"published":1}
+{"ts":"2026-12-11T06:57:00.942Z","runId":"run-aec19ad0","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-11T06:57:02.511Z","runId":"run-aec19ad0","stage":"research","type":"complete","count":30,"stats":{"sources":5,"failed":[],"raw":79}}
+{"ts":"2026-12-11T06:57:02.537Z","runId":"run-aec19ad0","stage":"plan","type":"complete","source":"heuristic","count":1,"planId":"plan-1796972220941"}
+{"ts":"2026-12-11T06:57:02.777Z","runId":"run-aec19ad0","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T06:57:00.000Z"]}
+{"ts":"2026-12-11T06:57:03.887Z","runId":"run-aec19ad0","stage":"publish","type":"success","id":"it-a4548821b5","platform":"x","url":"https://x.com/i/web/status/2131282094194094463","error":null}
+{"ts":"2026-12-11T06:57:03.888Z","runId":"run-aec19ad0","stage":"pipeline","type":"complete","ok":true,"published":1}

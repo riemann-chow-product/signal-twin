@@ -1,7 +1,7 @@
 {
   "version": 1,
   "createdAt": "2026-12-11T05:42:55.507Z",
-  "lastRun": "2026-12-11T06:55:09.819Z",
+  "lastRun": "2026-12-11T06:57:00.941Z",
   "seen": {
     "19299a50ba84ee97": "2026-12-11T05:42:58.953Z",
     "df19b90ae3fe0f9f": "2026-12-11T05:42:58.953Z",
@@ -87,11 +87,50 @@
     "95e71a41ba8f917a": "2026-12-11T06:55:11.397Z",
     "d147b2887a0904fa": "2026-12-11T06:55:11.398Z",
     "7a0e818bfb1a9408": "2026-12-11T06:55:11.398Z",
-    "f715963ec75ef3e6": "2026-12-11T06:55:11.399Z"
+    "f715963ec75ef3e6": "2026-12-11T06:55:11.399Z",
+    "8699a7d81ce6b454": "2026-12-11T06:57:02.514Z",
+    "7c5bc3f750496b59": "2026-12-11T06:57:02.530Z",
+    "e994ab6bb7545ca8": "2026-12-11T06:57:02.531Z",
+    "505118ba983c3d7a": "2026-12-11T06:57:02.531Z",
+    "f51ca0bd03beffdc": "2026-12-11T06:57:02.532Z",
+    "11e5845f0aec60f5": "2026-12-11T06:57:02.532Z",
+    "95f4eba3f1f98705": "2026-12-11T06:57:02.533Z",
+    "e8473e20eb7d6132": "2026-12-11T06:57:02.533Z",
+    "727298a8f8d7e136": "2026-12-11T06:57:02.534Z",
+    "495ddd2757639a0e": "2026-12-11T06:57:02.535Z"
   },
-  "published": [],
+  "published": [
+    {
+      "ts": "2026-12-11T06:57:03.886Z",
+      "id": "it-a4548821b5",
+      "title": "Hello signal-twin｜Agentic AI",
+      "platform": "x",
+      "angle": "bridge",
+      "format": "thread",
+      "topic": "Agentic AI",
+      "twinScore": 0.91,
+      "url": "https://x.com/i/web/status/2131282094194094463",
+      "article": "/home/runner/work/signal-twin/signal-twin/data/articles/it-a4548821b5.md",
+      "ok": true,
+      "dryRun": false,
+      "validation": {
+        "ok": true,
+        "issues": [],
+        "warnings": []
+      },
+      "planId": "plan-1796972220941"
+    }
+  ],
   "interactions": [],
-  "daily": {},
+  "daily": {
+    "2026-12-11": {
+      "posts": {
+        "x": 1
+      },
+      "interactions": 0,
+      "actions": 1
+    }
+  },
   "followers": [],
   "currentFollowers": {},
   "feedback": {
