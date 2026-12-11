@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- Improved dashboard text contrast by brightening secondary and tertiary colors.
+- Increased font sizes across navigation, labels, metrics, tables, forms and logs.
+- Styled placeholders and select options for readability in the dark theme.
+
 ## 0.3.1
 
 - Fixed dashboard navigation so each sidebar item shows only its own view.
