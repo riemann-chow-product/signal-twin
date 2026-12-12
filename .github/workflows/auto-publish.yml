@@ -92,6 +92,16 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Verify Node
+        run: |
+          set -euo pipefail
+          if ! command -v node >/dev/null 2>&1; then
+            echo "::error::Node not found on PATH. On a self-hosted runner, install Node >= 18 in /usr/local/bin or /opt/homebrew/bin."
+            exit 1
+          fi
+          node --version
+          node -e 'const major = Number(process.versions.node.split(".")[0]); if (major < 18) { console.error("Node >= 18 is required, found " + process.version); process.exit(1); }'
+
       - name: Check task authorization
         id: auth
         env:
@@ -219,6 +229,14 @@ jobs:
         if: steps.auth.outputs.allowed == 'true'
         run: |
           set -euo pipefail
+          # Self-hosted macOS runners keep a preinstalled CLI in ~/.local/bin;
+          # reusing it avoids slow git clone + npm install over mainland networks.
+          if [ "$RUNNER_OS" = "macOS" ] && [ -x "$HOME/.local/bin/content-publisher" ]; then
+            echo "Reusing preinstalled content-publisher: $HOME/.local/bin/content-publisher"
+            "$HOME/.local/bin/content-publisher" --version
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+            exit 0
+          fi
           git clone --quiet --depth 1 https://github.com/riemann-chow-product/content-publisher.git "$RUNNER_TEMP/content-publisher"
           npm install --prefix "$RUNNER_TEMP/content-publisher" --omit=dev --no-audit --no-fund
           mkdir -p "$RUNNER_TEMP/bin"

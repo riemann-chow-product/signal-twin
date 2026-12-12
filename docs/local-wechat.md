@@ -87,6 +87,8 @@ launchctl bootout gui/$(id -u)/com.riemannchow.signal-twin-wechat
 
 **注意事项：**
 
+- 安装后先跑一次 `bash scripts/check-self-hosted.sh`：它会检查 git / node>=18 / npm / gh / content-publisher，缺什么一目了然；
+- 本机 `~/.local/bin/content-publisher` 会被 workflow 直接复用，跳过 clone + npm install（国内网络更稳）；没有才回退到临时下载安装；
 - 勾微信的任务在本机执行，Mac 关机或睡眠时任务会一直排队（`QUEUED`），醒来后会继续跑；
 - workflow 里的 macOS 兼容已处理：PATH 补 `/usr/local/bin`、`/opt/homebrew/bin`、
   `/opt/anaconda3/bin`，`jq`/`base64 -d` 均改为 node 实现；
