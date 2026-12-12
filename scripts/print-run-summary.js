@@ -10,7 +10,7 @@ function renderDiagnostics(state, baseDir = process.cwd()) {
   if (!diagnostics) return '';
   const lines = ['', '### Run diagnostics', ''];
   const model = diagnostics.model || {};
-  lines.push(`- Model: \`${model.name || '(unknown)'}\` · available=${Boolean(model.available)} · degraded=${Boolean(model.degraded)}`);
+  lines.push(`- Model: \`${model.name || '(unknown)'}\` at \`${model.baseUrl || '(default)'}\` · available=${Boolean(model.available)} · degraded=${Boolean(model.degraded)}`);
   if (model.reason) lines.push(`- Model note: ${model.reason}`);
   if (diagnostics.reason) lines.push(`- Block reason: ${diagnostics.reason}`);
   if (Array.isArray(diagnostics.stages) && diagnostics.stages.length) {

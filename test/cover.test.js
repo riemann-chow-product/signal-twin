@@ -29,7 +29,12 @@ function makeConfig(dir, overrides = {}) {
 
 test('CoverGenerator produces a per-article file via the images API', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'st-cover-'));
-  const config = makeConfig(dir);
+  // Chat provider may be DeepSeek; covers stay on the configured cover endpoint.
+  const config = makeConfig(dir, {
+    baseUrl: 'https://api.deepseek.com/v1',
+    coverBaseUrl: 'https://api.openai.com/v1/',
+    coverApiKey: 'sk-cover',
+  });
   let request = null;
   const fetchImpl = async (url, options) => {
     request = { url, options };

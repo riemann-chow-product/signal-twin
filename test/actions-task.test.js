@@ -38,6 +38,28 @@ test('applyTask maps task inputs onto config', () => {
   assert.equal(base.goals.postsPerDay, 2, 'original config is not mutated');
 });
 
+test('model secrets can switch providers without code changes', () => {
+  const switched = applyTask(base, {
+    MODEL_BASE_URL: 'https://api.deepseek.com/v1',
+    MODEL_NAME: 'deepseek-chat',
+    MODEL_API_KEY: 'sk-secret',
+    COVER_BASE_URL: 'https://api.openai.com/v1',
+    COVER_API_KEY: 'sk-openai',
+  });
+  assert.equal(switched.model.baseUrl, 'https://api.deepseek.com/v1');
+  assert.equal(switched.model.model, 'deepseek-chat');
+  assert.equal(switched.model.apiKey, 'sk-secret');
+  assert.equal(switched.model.coverBaseUrl, 'https://api.openai.com/v1');
+  assert.equal(switched.model.coverApiKey, 'sk-openai');
+
+  // An explicit task-page model overrides the configured secret model.
+  const overridden = applyTask(switched, {
+    MODEL_NAME: 'kimi-k2',
+    TASK_MODEL: 'gpt-4.1-mini',
+  });
+  assert.equal(overridden.model.model, 'gpt-4.1-mini');
+});
+
 test('scheduler treats task posts as a per-run limit', () => {
   const { selectTasks } = require('../src/lib/scheduler');
   const config = loadConfig({

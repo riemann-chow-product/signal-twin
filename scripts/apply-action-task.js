@@ -82,6 +82,21 @@ function applyTask(config, env = process.env) {
   const model = String(env.TASK_MODEL || '').trim();
   if (model) next.model.model = model;
 
+  // Secrets let the operator switch chat providers without touching code.
+  // An explicit task-page model (TASK_MODEL) still wins over MODEL_NAME.
+  const modelBaseUrl = String(env.MODEL_BASE_URL || '').trim();
+  if (modelBaseUrl) next.model.baseUrl = modelBaseUrl;
+  const secretModelName = String(env.MODEL_NAME || '').trim();
+  if (secretModelName && !model) next.model.model = secretModelName;
+  const modelApiKey = String(env.MODEL_API_KEY || '').trim();
+  if (modelApiKey) next.model.apiKey = modelApiKey;
+  // Cover generation can stay on OpenAI even when chat is switched to a
+  // provider without an images API; otherwise it falls back to placeholder.
+  const coverBaseUrl = String(env.COVER_BASE_URL || '').trim();
+  if (coverBaseUrl) next.model.coverBaseUrl = coverBaseUrl;
+  const coverApiKey = String(env.COVER_API_KEY || '').trim();
+  if (coverApiKey) next.model.coverApiKey = coverApiKey;
+
   const author = String(env.TASK_AUTHOR || '').trim();
   if (author) next.publishing.author = author;
 

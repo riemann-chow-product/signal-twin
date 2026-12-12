@@ -11,7 +11,9 @@ GitHub Pages 只能托管静态页面，不能运行这个 Node 智能体。真�
 | `WECHAT_APPID` / `WECHAT_APPSECRET` | 微信公众号草稿箱 API | 发公众号时必需 |
 | `X_BEARER_TOKEN` | X 发帖（OAuth 2.0 用户令牌，需 `tweet.write` 等 scope） | 发 X 时必需 |
 | `X_USERNAME` | 生成 X 帖子链接，可选 | 否 |
-| `OPENAI_API_KEY` | 生成真正成稿；不填也能跑，但文章是骨架 | 强烈建议 |
+| `OPENAI_API_KEY` | 默认聊天模型与封面图像生成的密钥；不填也能跑，但文章是骨架 | 强烈建议 |
+| `MODEL_BASE_URL` / `MODEL_NAME` / `MODEL_API_KEY` | 切换聊天模型提供商，例如 DeepSeek（`https://api.deepseek.com/v1` + `deepseek-chat`）或 Kimi；`MODEL_API_KEY` 留空则回退到 `OPENAI_API_KEY` | 否 |
+| `COVER_BASE_URL` / `COVER_API_KEY` / `COVER_MODEL` | 封面图像生成的独立端点与密钥；聊天切到无图像 API 的厂商时仍可用 OpenAI 出封面 | 否 |
 | `WECHAT_FOLLOW_PNG_BASE64` | 公众号引导图的 base64，必须是正文第一张图 | 发公众号时必需 |
 | `COVER_JPG_B64` | 2.35:1 封面图 base64 | 否 |
 | `ZHIHU_TOKEN` / `ZHIHU_COOKIES`、`WEIBO_UID` / `WEIBO_COOKIES`、`CSDN_COOKIE`、`YUQUE_TOKEN` | 其他平台凭证 | 按平台添加 |
@@ -78,7 +80,11 @@ curl -X POST \
 
 每次运行还会把 `data/reports`、`data/articles` 和 `data/events.jsonl` 上传为 Actions artifact，方便直接查看和下载。
 
-## 五、排错
+## 五、切换模型提供商（v0.3.17 起）
+
+切换聊天模型提供商：设置 `MODEL_BASE_URL` / `MODEL_NAME` / `MODEL_API_KEY` 三个 secret 即可，无需改代码；任务页顶部会显示「当前生效模型」（只显示模型名与 baseUrl，不显示密钥），改完 secret 后手动触发一次 `Deploy Task Page` workflow 刷新页面显示。页面「模型」框填写的值优先级高于 `MODEL_NAME`。dry-run 的规划/封面策略不变。
+
+## 六、排错
 
 - 看 Actions 日志里 `Task applied to ...` 那一步，确认 brief、条数、平台、dry-run 是否符合预期；
 - 看 **Write run summary** 和 artifact，确认文章是否生成；
@@ -86,10 +92,10 @@ curl -X POST \
 - 文章是骨架/任务直接失败：实时运行已禁止模型降级，说明 `OPENAI_API_KEY` 没配、失效或模型无响应；演练模式仍可预览兜底内容；
 - 没有引导图：说明 `WECHAT_FOLLOW_PNG_BASE64` 没配，违反你的发布规范，务必补上。
 
-## 六、任务幂等（v0.3.16 起）
+## 七、任务幂等（v0.3.16 起）
 
 `workflow_dispatch` 新增 `taskId` 输入：留空时 workflow 会按「brief + 条数 + 平台 + dry-run + UTC 日期」生成稳定 ID。同一天用相同参数重复提交，第二次会在研究阶段前直接跳过（事件 `duplicate-skipped`）；第二天同参数算新任务。显式传 `taskId` 可跨天强制去重。
 
-## 七、按文章生成封面（v0.3.15 起）
+## 八、按文章生成封面（v0.3.15 起）
 
 微信公众号每篇文章发布前会调用图像模型（默认 `gpt-image-1`，可用 Actions secret `COVER_MODEL` 覆盖）按标题生成一张 1536×1024 插画，再用 macOS `sips` 裁成 1200×511（2.35:1）作为 `--cover`；失败时自动退回 `assets/cover.jpg` 或自动生成的占位封面。图像生成按张计费，dry-run 不调用。

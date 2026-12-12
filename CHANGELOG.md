@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.17
+
+- Chat model is now configurable through repository secrets: `MODEL_BASE_URL`, `MODEL_NAME` and `MODEL_API_KEY` are mapped into the run config (task-page `TASK_MODEL` still takes precedence), so DeepSeek/Kimi can be used without code changes.
+- Cover generation keeps a separate endpoint/credentials (`COVER_BASE_URL`, `COVER_API_KEY`, `COVER_MODEL`), so providers without an images API still get per-article covers from OpenAI; diagnostics now show the effective chat base URL.
+- The task console displays the effective model name and base URL via a public, credential-free `effective-model.js` generated during Pages deploy; secrets are never exposed to the browser.
+
 ## 0.3.16
 
 - Run diagnostics are now persisted in `state.lastDiagnostics` (model state, stage timings, cover paths and errors), printed into the Actions step summary via `scripts/print-run-summary.js` and shown on the Pages monitor's last-run card.

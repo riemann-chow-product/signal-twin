@@ -62,6 +62,7 @@ class Pipeline {
 
     const modelInfo = {
       name: this.config.model?.model || '',
+      baseUrl: this.config.model?.baseUrl || '',
       available: Boolean(this.model?.available),
       degraded: false,
       reason: '',
