@@ -83,5 +83,9 @@ curl -X POST \
 - 看 Actions 日志里 `Task applied to ...` 那一步，确认 brief、条数、平台、dry-run 是否符合预期；
 - 看 **Write run summary** 和 artifact，确认文章是否生成；
 - 公众号报 `invalid ip`：说明没配 IP 白名单；
-- 文章是骨架：说明 `OPENAI_API_KEY` 没配或已失效，规划阶段走了确定性兜底；
+- 文章是骨架/任务直接失败：实时运行已禁止模型降级，说明 `OPENAI_API_KEY` 没配、失效或模型无响应；演练模式仍可预览兜底内容；
 - 没有引导图：说明 `WECHAT_FOLLOW_PNG_BASE64` 没配，违反你的发布规范，务必补上。
+
+## 六、按文章生成封面（v0.3.15 起）
+
+微信公众号每篇文章发布前会调用图像模型（默认 `gpt-image-1`，可用 Actions secret `COVER_MODEL` 覆盖）按标题生成一张 1536×1024 插画，再用 macOS `sips` 裁成 1200×511（2.35:1）作为 `--cover`；失败时自动退回 `assets/cover.jpg` 或自动生成的占位封面。图像生成按张计费，dry-run 不调用。

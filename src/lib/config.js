@@ -28,6 +28,8 @@ const DEFAULT_CONFIG = {
     x: { enabled: false, queries: [], maxResultsPerQuery: 10, bearerTokenEnv: 'X_BEARER_TOKEN' },
     maxItemsPerRun: 30,
     freshnessHours: 96,
+    minSignalScore: 0.2,
+    titleDenylist: [],
     requestTimeoutMs: 12000,
   },
   model: {
@@ -35,6 +37,7 @@ const DEFAULT_CONFIG = {
     baseUrl: 'https://api.openai.com/v1',
     model: 'gpt-4o-mini',
     apiKeyEnv: 'OPENAI_API_KEY',
+    coverModel: '',
     temperature: 0.7,
     timeoutMs: 60000,
     fallback: 'heuristic',

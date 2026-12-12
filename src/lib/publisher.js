@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { firstUrl, truncate, sleep } = require('./utils');
+const { cleanTitle } = require('./quality');
 
 function defaultRunner(command, args, options = {}) {
   return new Promise((resolve) => {
@@ -39,11 +40,12 @@ function yamlString(value) {
 }
 
 class Publisher {
-  constructor(config, logger, runner = defaultRunner, articlesDir = null) {
+  constructor(config, logger, runner = defaultRunner, articlesDir = null, coverGenerator = null) {
     this.config = config;
     this.logger = logger;
     this.runner = runner;
     this.articlesDir = articlesDir || path.resolve(config.paths.articlesDir);
+    this.coverGenerator = coverGenerator;
   }
 
   _relativeImage(imagePath) {
@@ -56,7 +58,7 @@ class Publisher {
 
   buildArticle(item, { now = new Date() } = {}) {
     const persona = this.config.persona || {};
-    const title = item.title || '未命名选题';
+    const title = cleanTitle(item.title) || '未命名选题';
     const followImage = this._relativeImage(this.config.publishing.wechatFollowImage || './assets/wechat-follow.png');
     if (!fs.existsSync(path.resolve(this.config.publishing.wechatFollowImage || ''))) {
       this.logger?.warn(`WeChat follow image not found: ${this.config.publishing.wechatFollowImage}`);
@@ -65,7 +67,7 @@ class Publisher {
     const signals = item.signals || [];
     const links = signals
       .filter((signal) => signal.url)
-      .map((signal) => `[${truncate(signal.title, 26)}](${signal.url})`)
+      .map((signal) => `[${cleanTitle(signal.title, 26)}](${signal.url})`)
       .join('、');
     const hook = item.hook || `关于${item.tags?.[0] || '这个话题'}，我最近有一个判断。`;
     const outline = (item.outline || []).filter(Boolean);
@@ -122,13 +124,25 @@ class Publisher {
     const args = [
       'publish', articlePath,
       '--platform', task.platform,
-      '--title', task.title,
+      '--title', cleanTitle(task.title),
       '--tags', (task.tags || []).join(','),
       '--author', this.config.publishing.author || this.config.persona.name,
     ];
     if (this.config.publishing.template) args.push('--template', this.config.publishing.template);
     if (this.config.publishing.account) args.push('--account', this.config.publishing.account);
-    const cover = this.config.publishing.cover;
+    let cover = this.config.publishing.cover;
+    if (task.platform === 'wechat' && this.coverGenerator?.available) {
+      const generated = await this.coverGenerator.generate({
+        title: task.title,
+        tags: task.tags || [],
+        persona: this.config.persona || {},
+        outputPath: path.join(this.articlesDir, `${safeId}-cover.png`),
+      });
+      if (generated) {
+        cover = generated;
+        this.logger?.info(`Generated per-article cover: ${generated}`);
+      }
+    }
     if (cover && fs.existsSync(path.resolve(cover))) args.push('--cover', path.resolve(cover));
     const asDraft = this.config.publishing.defaultDraft || this.config.publishing.send === false;
     args.push(asDraft ? '--draft' : '--send');
@@ -149,6 +163,7 @@ class Publisher {
     return {
       ok,
       article: articlePath,
+      cover: cover && fs.existsSync(path.resolve(cover)) ? path.resolve(cover) : null,
       url: ok ? firstUrl(`${result.stdout}\n${result.stderr}`) : null,
       stdout: (result?.stdout || '').slice(-4000),
       stderr: (result?.stderr || '').slice(-4000),

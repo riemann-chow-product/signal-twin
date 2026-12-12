@@ -279,6 +279,7 @@ jobs:
         if: steps.auth.outputs.allowed == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          COVER_MODEL: ${{ secrets.COVER_MODEL }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node bin/signal-twin.js run --once
@@ -294,6 +295,10 @@ jobs:
             if [ -f data/reports/$(date -u +%F).md ]; then
               echo ""
               cat "data/reports/$(date -u +%F).md"
+            fi
+            if grep -q '"type":"degraded-blocked"' data/events.jsonl 2>/dev/null; then
+              echo ""
+              echo "> **Live publishing was blocked:** the model was unavailable or returned no usable plan. Heuristic fallback content is never published from live runs. Check `OPENAI_API_KEY` / `model.baseUrl`, or use dry-run to preview."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 

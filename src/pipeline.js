@@ -7,8 +7,10 @@ const { ModelClient } = require('./lib/model');
 const { Researcher } = require('./lib/signals');
 const { Planner } = require('./lib/planner');
 const { Publisher } = require('./lib/publisher');
+const { CoverGenerator } = require('./lib/cover');
 const { InteractionAgent } = require('./lib/interactions');
 const { scoreSignals } = require('./lib/twin');
+const { filterSignals } = require('./lib/quality');
 const { selectTasks, isDue } = require('./lib/scheduler');
 const { validateArticle, goalProgress, computeFeedback } = require('./lib/validator');
 const { writeReport } = require('./lib/report');
@@ -23,7 +25,8 @@ class Pipeline {
     this.model = deps.model || new ModelClient(config, logger, fetchImpl);
     this.researcher = deps.researcher || new Researcher(config, logger, fetchImpl);
     this.planner = deps.planner || new Planner(config, logger, this.model);
-    this.publisher = deps.publisher || new Publisher(config, logger, deps.runner);
+    this.coverGenerator = deps.coverGenerator || new CoverGenerator(config, logger, fetchImpl);
+    this.publisher = deps.publisher || new Publisher(config, logger, deps.runner, null, this.coverGenerator);
     this.interactionAgent = deps.interactionAgent || new InteractionAgent(config, logger, fetchImpl, this.model);
   }
 
@@ -47,6 +50,42 @@ class Pipeline {
     if (!state.goalStartedAt) state.goalStartedAt = nowIso(now);
     this.store.write(state);
     this.store.appendEvent({ runId, stage: 'pipeline', type: 'start', dryRun: effectiveDryRun });
+
+    const modelInfo = {
+      name: this.config.model?.model || '',
+      available: Boolean(this.model?.available),
+      degraded: false,
+      reason: '',
+    };
+    const blockDegraded = (reason) => {
+      modelInfo.degraded = true;
+      modelInfo.reason = reason;
+      this.logger?.error(`Live run blocked: ${reason}`);
+      this.store.appendEvent({ runId, stage: 'plan', type: 'degraded-blocked', reason, model: modelInfo.name });
+      const blocked = {
+        ok: false,
+        reason: 'model-degraded',
+        runId,
+        dryRun: effectiveDryRun,
+        model: { ...modelInfo },
+        research: { signals: [], stats: { sources: 0, failed: [], raw: 0 } },
+        plan: { source: 'blocked', planId: null, items: 0 },
+        scheduled: [],
+        published: [],
+        interactions: [],
+        progress: goalProgress(this.config, state, now),
+      };
+      blocked.report = writeReport(this.config, state, blocked, now);
+      this.store.appendEvent({ runId, stage: 'pipeline', type: 'complete', ok: false, published: 0 });
+      return blocked;
+    };
+
+    // Dry runs may preview heuristic content; real posts must never be generated
+    // from the deterministic fallback when the model is unavailable.
+    if (!effectiveDryRun && !modelInfo.available) {
+      return blockDegraded('Model unavailable (check OPENAI_API_KEY and model.baseUrl)');
+    }
+
     this.logger?.stage('research');
 
     let research = { signals: [], stats: { sources: 0, failed: [], raw: 0 } };
@@ -58,13 +97,16 @@ class Pipeline {
     }
     this.store.appendEvent({ runId, stage: 'research', type: 'complete', count: research.signals.length, stats: research.stats });
 
-    const scored = scoreSignals(research.signals, this.config, state, now);
+    const scored = filterSignals(scoreSignals(research.signals, this.config, state, now), this.config);
     for (const signal of scored) this.store.markSeen(signal.id);
 
     this.logger?.stage('plan');
     const stateForPlanning = { ...state, recentPublished: this.store.recentPublished(14, now) };
     const plan = await this.planner.plan({ scored, state: stateForPlanning, count: Math.max(this.config.goals.postsPerDay || 1, 1), now });
     this.store.appendEvent({ runId, stage: 'plan', type: 'complete', source: plan.source, count: plan.items.length, planId: plan.planId });
+    if (!effectiveDryRun && plan.source === 'heuristic') {
+      return blockDegraded(`Model returned no usable plan (${this.planner.degradedReason || 'unknown reason'})`);
+    }
 
     this.logger?.stage('schedule');
     const daily = this.store.daily(now.toISOString().slice(0, 10));
@@ -102,6 +144,7 @@ class Pipeline {
           twinScore: task.signals?.[0]?.twinScore || task.priority,
           url: result.url,
           article: result.article,
+          cover: result.cover || null,
           ok: result.ok,
           dryRun: effectiveDryRun,
           validation,
@@ -143,6 +186,7 @@ class Pipeline {
       ok: published.every((item) => item.ok),
       runId,
       dryRun: effectiveDryRun,
+      model: { ...modelInfo, degraded: plan.source === 'heuristic', reason: plan.source === 'heuristic' ? (this.planner.degradedReason || '') : '' },
       research,
       plan: { source: plan.source, planId: plan.planId, items: plan.items.length },
       scheduled,

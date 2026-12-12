@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.15
+
+- Live runs now refuse to publish heuristic fallback plans: when the model is unavailable or fails to return a usable plan, the pipeline fails fast with a `degraded-blocked` event, an explanatory Actions summary note and a task-page warning. Dry-run still previews deterministic content.
+- WeChat posts get a title-specific cover: `CoverGenerator` calls the images API (`gpt-image-1` by default, `COVER_MODEL` secret to override), crops to 2.35:1 with `sips` on the self-hosted Mac and passes it as `--cover`; failures fall back to the static placeholder. Cover paths are recorded in publish results.
+- Added title/signal quality controls: `cleanTitle` repairs split words ("Ag entic" -> "Agentic"), normalizes whitespace and truncates on word boundaries; `filterSignals` drops junk, short, low-score and duplicate signals using `research.minSignalScore` and `research.titleDenylist`.
+
 ## 0.3.14
 
 - Skipped `actions/setup-node` on self-hosted macOS runners: the step hung 26+ minutes downloading Node from nodejs.org (China network) and the 30-min job timeout cancelled run #48784599988. Self-hosted macOS now uses the system Node (>= 18, resolved via the Extend PATH step); hosted Linux runners still pin Node 22.
