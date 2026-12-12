@@ -88,5 +88,25 @@
     "angles": {},
     "formats": {}
   },
-  "goalStartedAt": "2026-12-11T13:42:37.622Z"
+  "goalStartedAt": "2026-12-11T13:42:37.622Z",
+  "lastDiagnostics": {
+    "runId": "run-7c42face",
+    "ok": false,
+    "reason": "Model unavailable (check OPENAI_API_KEY and model.baseUrl)",
+    "stages": [],
+    "errors": [
+      {
+        "stage": "plan",
+        "message": "Model unavailable (check OPENAI_API_KEY and model.baseUrl)"
+      }
+    ],
+    "covers": [],
+    "model": {
+      "name": "gpt-4o-mini",
+      "baseUrl": "https://api.openai.com/v1",
+      "available": false,
+      "degraded": true,
+      "reason": "Model unavailable (check OPENAI_API_KEY and model.baseUrl)"
+    }
+  }
 }

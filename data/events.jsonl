@@ -10,3 +10,6 @@
 {"ts":"2026-12-11T13:52:56.633Z","runId":"run-413e934c","stage":"schedule","type":"complete","count":1,"scheduledAt":["2026-12-11T13:52:00.000Z"]}
 {"ts":"2026-12-11T13:53:06.362Z","runId":"run-413e934c","stage":"publish","type":"success","id":"it-f71069d391","platform":"wechat","url":null,"error":null}
 {"ts":"2026-12-11T13:53:06.366Z","runId":"run-413e934c","stage":"pipeline","type":"complete","ok":true,"published":1}
+{"ts":"2026-12-12T13:44:53.546Z","runId":"run-7c42face","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-12T13:44:53.547Z","runId":"run-7c42face","stage":"plan","type":"degraded-blocked","reason":"Model unavailable (check OPENAI_API_KEY and model.baseUrl)","model":"gpt-4o-mini"}
+{"ts":"2026-12-12T13:44:53.548Z","runId":"run-7c42face","stage":"pipeline","type":"complete","ok":false,"published":0}
