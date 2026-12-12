@@ -35,6 +35,7 @@ const DEFAULT_CONFIG = {
     baseUrl: 'https://api.openai.com/v1',
     model: 'gpt-4o-mini',
     apiKeyEnv: 'OPENAI_API_KEY',
+    coverModel: '',
     temperature: 0.7,
     timeoutMs: 60000,
     fallback: 'heuristic',

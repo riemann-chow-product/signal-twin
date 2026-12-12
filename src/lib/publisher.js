@@ -39,11 +39,12 @@ function yamlString(value) {
 }
 
 class Publisher {
-  constructor(config, logger, runner = defaultRunner, articlesDir = null) {
+  constructor(config, logger, runner = defaultRunner, articlesDir = null, coverGenerator = null) {
     this.config = config;
     this.logger = logger;
     this.runner = runner;
     this.articlesDir = articlesDir || path.resolve(config.paths.articlesDir);
+    this.coverGenerator = coverGenerator;
   }
 
   _relativeImage(imagePath) {
@@ -128,7 +129,19 @@ class Publisher {
     ];
     if (this.config.publishing.template) args.push('--template', this.config.publishing.template);
     if (this.config.publishing.account) args.push('--account', this.config.publishing.account);
-    const cover = this.config.publishing.cover;
+    let cover = this.config.publishing.cover;
+    if (task.platform === 'wechat' && this.coverGenerator?.available) {
+      const generated = await this.coverGenerator.generate({
+        title: task.title,
+        tags: task.tags || [],
+        persona: this.config.persona || {},
+        outputPath: path.join(this.articlesDir, `${safeId}-cover.png`),
+      });
+      if (generated) {
+        cover = generated;
+        this.logger?.info(`Generated per-article cover: ${generated}`);
+      }
+    }
     if (cover && fs.existsSync(path.resolve(cover))) args.push('--cover', path.resolve(cover));
     const asDraft = this.config.publishing.defaultDraft || this.config.publishing.send === false;
     args.push(asDraft ? '--draft' : '--send');
@@ -149,6 +162,7 @@ class Publisher {
     return {
       ok,
       article: articlePath,
+      cover: cover && fs.existsSync(path.resolve(cover)) ? path.resolve(cover) : null,
       url: ok ? firstUrl(`${result.stdout}\n${result.stderr}`) : null,
       stdout: (result?.stdout || '').slice(-4000),
       stderr: (result?.stderr || '').slice(-4000),

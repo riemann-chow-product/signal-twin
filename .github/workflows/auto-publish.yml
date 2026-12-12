@@ -279,6 +279,7 @@ jobs:
         if: steps.auth.outputs.allowed == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          COVER_MODEL: ${{ secrets.COVER_MODEL }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node bin/signal-twin.js run --once

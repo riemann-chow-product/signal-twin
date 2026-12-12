@@ -49,6 +49,7 @@ function setup(options = {}) {
   const pipeline = new Pipeline(config, logger, {
     fetchImpl: async () => { throw new Error('network disabled in test'); },
     model,
+    coverGenerator: options.coverGenerator || { available: false },
     runner,
     deps: {},
     researcher: { collect: async () => ({ signals, stats: { sources: 1, failed: [], raw: 2 } }) },

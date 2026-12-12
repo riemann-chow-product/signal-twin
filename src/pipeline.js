@@ -7,6 +7,7 @@ const { ModelClient } = require('./lib/model');
 const { Researcher } = require('./lib/signals');
 const { Planner } = require('./lib/planner');
 const { Publisher } = require('./lib/publisher');
+const { CoverGenerator } = require('./lib/cover');
 const { InteractionAgent } = require('./lib/interactions');
 const { scoreSignals } = require('./lib/twin');
 const { selectTasks, isDue } = require('./lib/scheduler');
@@ -23,7 +24,8 @@ class Pipeline {
     this.model = deps.model || new ModelClient(config, logger, fetchImpl);
     this.researcher = deps.researcher || new Researcher(config, logger, fetchImpl);
     this.planner = deps.planner || new Planner(config, logger, this.model);
-    this.publisher = deps.publisher || new Publisher(config, logger, deps.runner);
+    this.coverGenerator = deps.coverGenerator || new CoverGenerator(config, logger, fetchImpl);
+    this.publisher = deps.publisher || new Publisher(config, logger, deps.runner, null, this.coverGenerator);
     this.interactionAgent = deps.interactionAgent || new InteractionAgent(config, logger, fetchImpl, this.model);
   }
 
@@ -141,6 +143,7 @@ class Pipeline {
           twinScore: task.signals?.[0]?.twinScore || task.priority,
           url: result.url,
           article: result.article,
+          cover: result.cover || null,
           ok: result.ok,
           dryRun: effectiveDryRun,
           validation,
