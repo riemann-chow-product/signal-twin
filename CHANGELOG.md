@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.16
+
+- Run diagnostics are now persisted in `state.lastDiagnostics` (model state, stage timings, cover paths and errors), printed into the Actions step summary via `scripts/print-run-summary.js` and shown on the Pages monitor's last-run card.
+- Self-hosted hardening: the workflow verifies Node >= 18, reuses `~/.local/bin/content-publisher` on macOS instead of cloning/npm-installing over slow networks, and ships `scripts/check-self-hosted.sh` for a one-shot local preflight.
+- Added idempotency: `workflow_dispatch` accepts a `taskId` (auto-derived from parameters + UTC day when blank), completed ids are stored in state, and a repeated task is skipped before research with a `duplicate-skipped` event.
+
 ## 0.3.15
 
 - Live runs now refuse to publish heuristic fallback plans: when the model is unavailable or fails to return a usable plan, the pipeline fails fast with a `degraded-blocked` event, an explanatory Actions summary note and a task-page warning. Dry-run still previews deterministic content.

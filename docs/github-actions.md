@@ -86,6 +86,10 @@ curl -X POST \
 - 文章是骨架/任务直接失败：实时运行已禁止模型降级，说明 `OPENAI_API_KEY` 没配、失效或模型无响应；演练模式仍可预览兜底内容；
 - 没有引导图：说明 `WECHAT_FOLLOW_PNG_BASE64` 没配，违反你的发布规范，务必补上。
 
-## 六、按文章生成封面（v0.3.15 起）
+## 六、任务幂等（v0.3.16 起）
+
+`workflow_dispatch` 新增 `taskId` 输入：留空时 workflow 会按「brief + 条数 + 平台 + dry-run + UTC 日期」生成稳定 ID。同一天用相同参数重复提交，第二次会在研究阶段前直接跳过（事件 `duplicate-skipped`）；第二天同参数算新任务。显式传 `taskId` 可跨天强制去重。
+
+## 七、按文章生成封面（v0.3.15 起）
 
 微信公众号每篇文章发布前会调用图像模型（默认 `gpt-image-1`，可用 Actions secret `COVER_MODEL` 覆盖）按标题生成一张 1536×1024 插画，再用 macOS `sips` 裁成 1200×511（2.35:1）作为 `--cover`；失败时自动退回 `assets/cover.jpg` 或自动生成的占位封面。图像生成按张计费，dry-run 不调用。

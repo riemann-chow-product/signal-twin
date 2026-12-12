@@ -106,6 +106,20 @@ test('kill switch prevents all actions', async () => {
   assert.equal(getCalls(), 0);
 });
 
+test('a completed task id is never published twice', async () => {
+  const { dir, pipeline, getCalls } = setup();
+  pipeline.config.runtime.taskId = 't-duplicate';
+  const first = await pipeline.runOnce({ now: new Date('2026-12-10T10:00:00Z') });
+  assert.equal(first.ok, true);
+  assert.equal(getCalls(), 1);
+  const second = await pipeline.runOnce({ now: new Date('2026-12-10T11:00:00Z') });
+  assert.equal(second.reason, 'duplicate-task');
+  assert.equal(second.published.length, 0);
+  assert.equal(getCalls(), 1, 'no second publish call');
+  const events = fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf-8');
+  assert.match(events, /"type":"duplicate-skipped"/);
+});
+
 test('live runs refuse to publish heuristic fallback content', async () => {
   const { dir, pipeline, getCalls } = setup({
     model: { available: false, completeJSON: async () => null, complete: async () => null },

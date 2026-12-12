@@ -110,6 +110,8 @@ test('the workflow hardens self-hosted dependencies', () => {
   const root = path.join(__dirname, '..');
   const yml = fs.readFileSync(path.join(root, '.github', 'workflows', 'auto-publish.yml'), 'utf8');
   assert.match(yml, /name: Verify Node/);
+  assert.match(yml, /name: Install content-publisher/);
+  assert.match(yml, /TASK_TASK_ID/);
   assert.match(yml, /Node >= 18 is required/);
   assert.match(yml, /Reusing preinstalled content-publisher/);
   assert.match(yml, /\$HOME\/\.local\/bin\/content-publisher/);

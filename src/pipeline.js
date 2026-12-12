@@ -95,6 +95,33 @@ class Pipeline {
       return blocked;
     };
 
+    // Idempotency: a completed task id is never published twice.
+    const taskId = String(this.config.runtime?.taskId || '').trim();
+    if (taskId && !effectiveDryRun && (state.processedTaskIds || []).includes(taskId)) {
+      const reason = `Duplicate task ${taskId} already completed; skipping.`;
+      this.logger?.info(reason);
+      diagnostics.reason = 'duplicate-task';
+      diagnostics.errors.push({ stage: 'pipeline', message: reason });
+      this.store.appendEvent({ runId, stage: 'pipeline', type: 'duplicate-skipped', taskId });
+      state.lastDiagnostics = diagnostics;
+      this.store.write(state);
+      const skipped = {
+        ok: true,
+        reason: 'duplicate-task',
+        runId,
+        dryRun: effectiveDryRun,
+        diagnostics,
+        research: { signals: [], stats: { sources: 0, failed: [], raw: 0 } },
+        plan: { source: 'skipped', planId: null, items: 0 },
+        scheduled: [],
+        published: [],
+        interactions: [],
+        progress: goalProgress(this.config, state, now),
+      };
+      skipped.report = writeReport(this.config, state, skipped, now);
+      return skipped;
+    }
+
     // Dry runs may preview heuristic content; real posts must never be generated
     // from the deterministic fallback when the model is unavailable.
     if (!effectiveDryRun && !modelInfo.available) {
@@ -209,6 +236,9 @@ class Pipeline {
     const latest = this.store.read();
     latest.lastRun = nowIso(now);
     latest.lastDiagnostics = diagnostics;
+    if (taskId && !effectiveDryRun && published.length && published.every((item) => item.ok)) {
+      latest.processedTaskIds = [...new Set([...(latest.processedTaskIds || []), taskId])].slice(-200);
+    }
     this.store.write(latest);
     const progress = goalProgress(this.config, latest, now);
     const summary = {

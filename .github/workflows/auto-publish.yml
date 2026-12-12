@@ -48,6 +48,11 @@ on:
         required: false
         default: "ubuntu-latest"
         type: string
+      taskId:
+        description: "任务 ID（幂等键）。留空则按参数+日期自动生成，同一天重复提交不会重复发布"
+        required: false
+        default: ""
+        type: string
   # GitHub cron is UTC. 0 0 * * * == 08:00 Beijing time.
   schedule:
     - cron: "0 0 * * *"
@@ -172,6 +177,7 @@ jobs:
           INPUT_DEADLINE_DAYS: ${{ inputs.deadline_days }}
           INPUT_INTERACTIONS: ${{ inputs.interactions }}
           INPUT_MODEL: ${{ inputs.model }}
+          INPUT_TASK_ID: ${{ inputs.taskId }}
           DISPATCH_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
         run: |
           set -euo pipefail
@@ -183,6 +189,7 @@ jobs:
           deadline_days="${TASK_DEADLINE_DAYS:-${INPUT_DEADLINE_DAYS:-}}"
           interactions="${TASK_INTERACTIONS:-${INPUT_INTERACTIONS:-}}"
           model="${TASK_MODEL:-${INPUT_MODEL:-}}"
+          task_id="${TASK_TASK_ID:-${INPUT_TASK_ID:-}}"
 
           if [ "$EVENT_NAME" = "repository_dispatch" ]; then
             # Parse with node instead of jq so macOS self-hosted runners work too.
@@ -192,7 +199,7 @@ jobs:
               process.stdin.on("end", () => {
                 let payload = {};
                 try { payload = JSON.parse(s || "{}"); } catch (err) { payload = {}; }
-                for (const key of ["brief","posts","platforms","dry_run","target_gain","deadline_days","interactions","model"]) {
+                for (const key of ["brief","posts","platforms","dry_run","target_gain","deadline_days","interactions","model","taskId"]) {
                   const value = String(payload[key] ?? "").replace(/[\n\r]/g, " ");
                   process.stdout.write(key + "=" + JSON.stringify(value) + "\n");
                 }
@@ -207,6 +214,16 @@ jobs:
           deadline_days="${deadline_days:-30}"
           interactions="${interactions:-0}"
           brief=$(printf '%s' "$brief" | tr '\n\r' '  ' | cut -c1-500)
+          task_id="${taskId:-${task_id:-}}"
+          if [ -z "$task_id" ]; then
+            # Stable per UTC day: identical parameters dispatched twice on the
+            # same day collapse to one id, while tomorrow is a fresh task.
+            task_id=$(node -e '
+              const crypto = require("crypto");
+              const parts = [process.argv[1], process.argv[2], process.argv[3], process.argv[4], new Date().toISOString().slice(0, 10)];
+              process.stdout.write("t-" + crypto.createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 12));
+            ' "$brief" "$posts" "$platforms" "$dry_run")
+          fi
 
           {
             echo "TASK_BRIEF=$brief"
@@ -217,6 +234,7 @@ jobs:
             echo "TASK_DEADLINE_DAYS=$deadline_days"
             echo "TASK_INTERACTIONS=$interactions"
             echo "TASK_MODEL=$model"
+            echo "TASK_TASK_ID=$task_id"
           } >> "$GITHUB_ENV"
 
       - name: Restore pipeline state
