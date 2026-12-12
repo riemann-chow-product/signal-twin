@@ -19,9 +19,11 @@ class CoverGenerator {
     this.logger = logger;
     this.fetch = fetchImpl;
     this.crop = cropImpl;
-    this.apiKey = config.model?.apiKey || process.env[config.model?.apiKeyEnv || 'OPENAI_API_KEY'] || '';
-    this.baseUrl = String(config.model?.baseUrl || '').replace(/\/$/, '');
-    this.modelName = config.model?.coverModel || process.env.COVER_MODEL || 'gpt-image-1';
+    this.coverModel = config.model?.coverModel || process.env.COVER_MODEL || 'gpt-image-1';
+    this.apiKey = config.model?.coverApiKey
+      || process.env[config.model?.coverApiKeyEnv || 'OPENAI_API_KEY']
+      || '';
+    this.baseUrl = String(config.model?.coverBaseUrl || 'https://api.openai.com/v1').replace(/\/$/, '');
   }
 
   get available() {
@@ -59,7 +61,7 @@ class CoverGenerator {
           authorization: `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify({
-          model: this.modelName,
+          model: this.coverModel,
           prompt: this.buildPrompt({ title, tags, persona }),
           size: '1536x1024',
           n: 1,

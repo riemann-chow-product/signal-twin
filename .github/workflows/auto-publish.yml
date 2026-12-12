@@ -306,6 +306,12 @@ jobs:
 
       - name: Prepare task config
         if: steps.auth.outputs.allowed == 'true'
+        env:
+          MODEL_BASE_URL: ${{ secrets.MODEL_BASE_URL }}
+          MODEL_NAME: ${{ secrets.MODEL_NAME }}
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          COVER_BASE_URL: ${{ secrets.COVER_BASE_URL }}
+          COVER_API_KEY: ${{ secrets.COVER_API_KEY }}
         run: |
           set -euo pipefail
           cp config/example.json config/user.json

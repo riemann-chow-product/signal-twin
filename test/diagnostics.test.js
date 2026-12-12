@@ -14,13 +14,13 @@ test('renderDiagnostics surfaces model state, failures, timings and covers', () 
       runId: 'run-1',
       ok: false,
       reason: 'model-unavailable',
-      model: { name: 'gpt-4o-mini', available: false, degraded: true, reason: 'no key' },
+      model: { name: 'gpt-4o-mini', baseUrl: 'https://api.deepseek.com/v1', available: false, degraded: true, reason: 'no key' },
       stages: [{ name: 'publish', ms: 1200 }, { name: 'interact', ms: 30 }],
       covers: [{ id: 'it-a', cover: '/repo/data/articles/it-a-cover.png' }],
       errors: [{ stage: 'publish', message: 'invalid ip whitelist' }],
     },
   }, '/repo');
-  assert.match(markdown, /Model: `gpt-4o-mini` · available=false · degraded=true/);
+  assert.match(markdown, /Model: `gpt-4o-mini` at `https:\/\/api\.deepseek\.com\/v1` · available=false · degraded=true/);
   assert.match(markdown, /Model note: no key/);
   assert.match(markdown, /Block reason: model-unavailable/);
   assert.match(markdown, /publish 1200ms/);
