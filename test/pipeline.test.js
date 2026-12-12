@@ -71,6 +71,8 @@ test('full pipeline publishes, validates and records state', async () => {
 
   const state = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf-8'));
   assert.equal(state.published.length, 1);
+  assert.equal(state.lastDiagnostics.runId, summary.runId);
+  assert.ok(state.lastDiagnostics.stages.some((stage) => stage.name === 'publish'));
   const dailyKey = Object.keys(state.daily)[0];
   assert.equal(state.daily[dailyKey].posts.wechat, 1);
   const events = fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf-8');
@@ -102,6 +104,20 @@ test('kill switch prevents all actions', async () => {
   const summary = await pipeline.runOnce({ now: new Date() });
   assert.equal(summary.reason, 'kill-switch');
   assert.equal(getCalls(), 0);
+});
+
+test('a completed task id is never published twice', async () => {
+  const { dir, pipeline, getCalls } = setup();
+  pipeline.config.runtime.taskId = 't-duplicate';
+  const first = await pipeline.runOnce({ now: new Date('2026-12-10T10:00:00Z') });
+  assert.equal(first.ok, true);
+  assert.equal(getCalls(), 1);
+  const second = await pipeline.runOnce({ now: new Date('2026-12-10T11:00:00Z') });
+  assert.equal(second.reason, 'duplicate-task');
+  assert.equal(second.published.length, 0);
+  assert.equal(getCalls(), 1, 'no second publish call');
+  const events = fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf-8');
+  assert.match(events, /"type":"duplicate-skipped"/);
 });
 
 test('live runs refuse to publish heuristic fallback content', async () => {

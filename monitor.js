@@ -89,6 +89,19 @@
       `<div class="goal-line"><span class="key">ARTICLES</span><span class="val">${escapeHtml(totals.articles ?? 0)}</span></div>`,
       '</div>',
     ].join(''));
+    const diagnostics = monitor.diagnostics;
+    if (!diagnostics || diagnostics.runId !== run.runId) return;
+    const parts = [
+      ...(diagnostics.errors || []).map((error) => `${error.stage || 'run'}: ${error.message || ''}`),
+      ...((diagnostics.stages || []).length
+        ? [`阶段耗时 ${diagnostics.stages.map((stage) => `${stage.name} ${stage.ms}ms`).join(' · ')}`]
+        : []),
+      ...(diagnostics.covers || []).map((cover) => `封面 ${cover.id}: ${cover.cover}`),
+    ];
+    if (parts.length) {
+      setHtml('lastRunCard', $('lastRunCard').innerHTML
+        + `<div class="monitor-excerpt" style="margin-top:12px;border-left:3px solid var(--accent);padding-left:10px">${parts.map((part) => escapeHtml(part)).join('<br>')}</div>`);
+    }
   }
 
   function stageState(event) {

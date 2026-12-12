@@ -45,6 +45,10 @@ function applyTask(config, env = process.env) {
   const brief = String(env.TASK_BRIEF || '').replace(/\s+/g, ' ').trim().slice(0, 500);
   if (brief) next.runtime.brief = brief;
 
+  // Idempotency key supplied by the workflow (explicit or derived from params).
+  const taskId = String(env.TASK_TASK_ID || '').trim().slice(0, 100);
+  if (taskId) next.runtime.taskId = taskId;
+
   // "posts" is how many items THIS run may publish, not the daily budget.
   const posts = intEnv(env, 'TASK_POSTS', { min: 0, max: 50 });
   if (posts !== undefined) {
@@ -123,6 +127,7 @@ function main() {
   process.stdout.write([
     `Task applied to ${configPath}`,
     `brief=${updated.runtime.brief || '(none)'}`,
+    `taskId=${updated.runtime.taskId || '(none)'}`,
     `posts=${updated.goals.postsPerDay} platforms=${updated.goals.platforms.join(',')}`,
     `dryRun=${updated.safety.dryRun} targetGain=${updated.goals.followers.targetGain}`,
     `cover=${cover} (${coverSource})`,

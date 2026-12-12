@@ -51,6 +51,15 @@ class Pipeline {
     this.store.write(state);
     this.store.appendEvent({ runId, stage: 'pipeline', type: 'start', dryRun: effectiveDryRun });
 
+    const diagnostics = { runId, ok: false, reason: '', stages: [], errors: [], covers: [] };
+    let stageStartedAt = Date.now();
+    const markStage = (name) => {
+      const ts = Date.now();
+      diagnostics.stages.push({ name, ms: ts - stageStartedAt });
+      stageStartedAt = ts;
+      this.logger?.stage(name);
+    };
+
     const modelInfo = {
       name: this.config.model?.model || '',
       available: Boolean(this.model?.available),
@@ -61,10 +70,14 @@ class Pipeline {
       modelInfo.degraded = true;
       modelInfo.reason = reason;
       this.logger?.error(`Live run blocked: ${reason}`);
+      diagnostics.reason = reason;
+      diagnostics.model = { ...modelInfo };
+      diagnostics.errors.push({ stage: 'plan', message: reason });
       this.store.appendEvent({ runId, stage: 'plan', type: 'degraded-blocked', reason, model: modelInfo.name });
       const blocked = {
         ok: false,
         reason: 'model-degraded',
+        diagnostics,
         runId,
         dryRun: effectiveDryRun,
         model: { ...modelInfo },
@@ -76,9 +89,38 @@ class Pipeline {
         progress: goalProgress(this.config, state, now),
       };
       blocked.report = writeReport(this.config, state, blocked, now);
+      state.lastDiagnostics = diagnostics;
+      this.store.write(state);
       this.store.appendEvent({ runId, stage: 'pipeline', type: 'complete', ok: false, published: 0 });
       return blocked;
     };
+
+    // Idempotency: a completed task id is never published twice.
+    const taskId = String(this.config.runtime?.taskId || '').trim();
+    if (taskId && !effectiveDryRun && (state.processedTaskIds || []).includes(taskId)) {
+      const reason = `Duplicate task ${taskId} already completed; skipping.`;
+      this.logger?.info(reason);
+      diagnostics.reason = 'duplicate-task';
+      diagnostics.errors.push({ stage: 'pipeline', message: reason });
+      this.store.appendEvent({ runId, stage: 'pipeline', type: 'duplicate-skipped', taskId });
+      state.lastDiagnostics = diagnostics;
+      this.store.write(state);
+      const skipped = {
+        ok: true,
+        reason: 'duplicate-task',
+        runId,
+        dryRun: effectiveDryRun,
+        diagnostics,
+        research: { signals: [], stats: { sources: 0, failed: [], raw: 0 } },
+        plan: { source: 'skipped', planId: null, items: 0 },
+        scheduled: [],
+        published: [],
+        interactions: [],
+        progress: goalProgress(this.config, state, now),
+      };
+      skipped.report = writeReport(this.config, state, skipped, now);
+      return skipped;
+    }
 
     // Dry runs may preview heuristic content; real posts must never be generated
     // from the deterministic fallback when the model is unavailable.
@@ -86,7 +128,7 @@ class Pipeline {
       return blockDegraded('Model unavailable (check OPENAI_API_KEY and model.baseUrl)');
     }
 
-    this.logger?.stage('research');
+    markStage('research');
 
     let research = { signals: [], stats: { sources: 0, failed: [], raw: 0 } };
     try {
@@ -94,13 +136,14 @@ class Pipeline {
     } catch (error) {
       this.logger?.error(`Research failed: ${error.message}`);
       research.stats.failed.push(error.message);
+      diagnostics.errors.push({ stage: 'research', message: error.message });
     }
     this.store.appendEvent({ runId, stage: 'research', type: 'complete', count: research.signals.length, stats: research.stats });
 
     const scored = filterSignals(scoreSignals(research.signals, this.config, state, now), this.config);
     for (const signal of scored) this.store.markSeen(signal.id);
 
-    this.logger?.stage('plan');
+    markStage('plan');
     const stateForPlanning = { ...state, recentPublished: this.store.recentPublished(14, now) };
     const plan = await this.planner.plan({ scored, state: stateForPlanning, count: Math.max(this.config.goals.postsPerDay || 1, 1), now });
     this.store.appendEvent({ runId, stage: 'plan', type: 'complete', source: plan.source, count: plan.items.length, planId: plan.planId });
@@ -108,7 +151,7 @@ class Pipeline {
       return blockDegraded(`Model returned no usable plan (${this.planner.degradedReason || 'unknown reason'})`);
     }
 
-    this.logger?.stage('schedule');
+    markStage('schedule');
     const daily = this.store.daily(now.toISOString().slice(0, 10));
     const actionCap = Number(this.config.safety.maxActionsPerDay || 20);
     const scheduled = daily.actions >= actionCap
@@ -123,7 +166,7 @@ class Pipeline {
         });
     this.store.appendEvent({ runId, stage: 'schedule', type: 'complete', count: scheduled.length, scheduledAt: scheduled.map((task) => task.scheduledAt) });
 
-    this.logger?.stage('publish');
+    markStage('publish');
     const published = [];
     for (const task of scheduled) {
       if (!isDue(task, now)) {
@@ -152,15 +195,17 @@ class Pipeline {
         };
         if (result.ok && !effectiveDryRun) this.store.recordPublished(record);
         this.store.appendEvent({ runId, stage: 'publish', type: result.ok ? 'success' : 'failure', id: task.id, platform: task.platform, url: result.url, error: result.ok ? null : result.stderr });
+        if (!result.ok) diagnostics.errors.push({ stage: 'publish', id: task.id, message: String(result.stderr || result.stdout || 'publisher failed').slice(0, 400) });
         published.push({ ...record, ok: result.ok, attempts: result.attempts, error: result.ok ? null : result.stderr });
       } catch (error) {
         this.logger?.error(`Publish failed for ${task.id}: ${error.message}`);
+        diagnostics.errors.push({ stage: 'publish', id: task.id, message: error.message });
         this.store.appendEvent({ runId, stage: 'publish', type: 'failure', id: task.id, error: error.message });
         published.push({ id: task.id, title: task.title, platform: task.platform, ok: false, error: error.message });
       }
     }
 
-    this.logger?.stage('interact');
+    markStage('interact');
     let interactions = [];
     try {
       const interactionTasks = await this.interactionAgent.plan({ state: this.store.read(), signals: scored, now });
@@ -172,20 +217,35 @@ class Pipeline {
       }
     } catch (error) {
       this.logger?.warn(`Interaction stage failed: ${error.message}`);
+      diagnostics.errors.push({ stage: 'interact', message: error.message });
       this.store.appendEvent({ runId, stage: 'interact', type: 'failure', error: error.message });
     }
+
+    markStage('finalize');
+    diagnostics.ok = published.length > 0 && published.every((item) => item.ok);
+    diagnostics.model = {
+      ...modelInfo,
+      degraded: plan.source === 'heuristic',
+      reason: plan.source === 'heuristic' ? (this.planner.degradedReason || '') : '',
+    };
+    diagnostics.covers = published.filter((item) => item.cover).map((item) => ({ id: item.id, cover: item.cover }));
 
     const feedbackPatch = computeFeedback(published.filter((item) => Number.isFinite(item.engagement)));
     if (Object.values(feedbackPatch).some((group) => Object.keys(group).length)) this.store.setFeedback(feedbackPatch);
 
     const latest = this.store.read();
     latest.lastRun = nowIso(now);
+    latest.lastDiagnostics = diagnostics;
+    if (taskId && !effectiveDryRun && published.length && published.every((item) => item.ok)) {
+      latest.processedTaskIds = [...new Set([...(latest.processedTaskIds || []), taskId])].slice(-200);
+    }
     this.store.write(latest);
     const progress = goalProgress(this.config, latest, now);
     const summary = {
       ok: published.every((item) => item.ok),
       runId,
       dryRun: effectiveDryRun,
+      diagnostics,
       model: { ...modelInfo, degraded: plan.source === 'heuristic', reason: plan.source === 'heuristic' ? (this.planner.degradedReason || '') : '' },
       research,
       plan: { source: plan.source, planId: plan.planId, items: plan.items.length },

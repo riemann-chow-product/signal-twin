@@ -20,9 +20,11 @@ test('applyTask maps task inputs onto config', () => {
     TASK_INTERACTIONS: '6',
     TASK_DRY_RUN: 'true',
     TASK_MODEL: 'gpt-4.1-mini',
+    TASK_TASK_ID: 't-abc123',
     TASK_TAGS: 'AI, MCP',
   });
   assert.equal(config.runtime.brief, '用 3 篇讲清楚 MCP 的安全边界');
+  assert.equal(config.runtime.taskId, 't-abc123', 'dispatch idempotency key is applied');
   assert.equal(config.runtime.maxPosts, 3, 'posts is a per-run limit');
   assert.equal(config.goals.postsPerDay, 2, 'daily budget stays untouched');
   assert.equal(config.publishing.maxPerDay, 3, 'daily budget stays untouched');

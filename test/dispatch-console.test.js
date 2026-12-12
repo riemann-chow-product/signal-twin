@@ -106,6 +106,18 @@ test('the task console ships the dispatch helper and never embeds a token', () =
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'site', 'dispatch.js')));
 });
 
+test('the workflow hardens self-hosted dependencies', () => {
+  const root = path.join(__dirname, '..');
+  const yml = fs.readFileSync(path.join(root, '.github', 'workflows', 'auto-publish.yml'), 'utf8');
+  assert.match(yml, /name: Verify Node/);
+  assert.match(yml, /name: Install content-publisher/);
+  assert.match(yml, /TASK_TASK_ID/);
+  assert.match(yml, /Node >= 18 is required/);
+  assert.match(yml, /Reusing preinstalled content-publisher/);
+  assert.match(yml, /\$HOME\/\.local\/bin\/content-publisher/);
+  assert.ok(fs.existsSync(path.join(root, 'scripts', 'check-self-hosted.sh')));
+});
+
 test('the console splits task submission and scheduling into separate pages', () => {
   const root = path.join(__dirname, '..', 'site');
   const task = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

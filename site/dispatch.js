@@ -35,6 +35,8 @@
     };
     const runner = asString(task.runner).trim() || pickRunner(platforms);
     if (runner) inputs.runner = runner;
+    const taskId = asString(task.taskId).trim().slice(0, 100);
+    if (taskId) inputs.taskId = taskId;
     return inputs;
   }
 

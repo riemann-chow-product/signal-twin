@@ -124,6 +124,7 @@ function buildMonitor(stateRoot = 'state-snapshot', siteRoot = '_site', configOv
     lastRun: state.lastRun || lastPipeline?.ts || null,
     latestRun: lastPipeline,
     goals: goalProgress(config, state, new Date(state.lastRun || Date.now())),
+    diagnostics: state.lastDiagnostics || null,
     totals: {
       runs: new Set(events.map((event) => event.runId).filter(Boolean)).size,
       published: publications.length,
