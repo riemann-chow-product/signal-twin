@@ -106,6 +106,23 @@ test('the task console ships the dispatch helper and never embeds a token', () =
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'site', 'dispatch.js')));
 });
 
+test('the task console shows the effective model without exposing keys', () => {
+  const root = path.join(__dirname, '..');
+  const task = fs.readFileSync(path.join(root, 'site', 'index.html'), 'utf8');
+  const defaults = fs.readFileSync(path.join(root, 'site', 'effective-model.js'), 'utf8');
+  const deploy = fs.readFileSync(path.join(root, '.github', 'workflows', 'deploy-pages.yml'), 'utf8');
+
+  assert.match(task, /<script src="\.\/effective-model\.js"><\/script>/);
+  assert.match(task, /id="effectiveModelBar"/);
+  assert.match(task, /当前生效模型/);
+  assert.match(defaults, /gpt-4o-mini/);
+  assert.ok(!/apiKey|MODEL_API_KEY|sk-/.test(defaults), 'the public file carries no credentials');
+  assert.match(deploy, /MODEL_NAME: \$\{\{ secrets\.MODEL_NAME \}\}/);
+  assert.match(deploy, /MODEL_BASE_URL: \$\{\{ secrets\.MODEL_BASE_URL \}\}/);
+  assert.match(deploy, /_site\/site\/effective-model\.js/);
+  assert.ok(!/MODEL_API_KEY/.test(deploy), 'the deploy job never reads the model key secret');
+});
+
 test('the workflow hardens self-hosted dependencies', () => {
   const root = path.join(__dirname, '..');
   const yml = fs.readFileSync(path.join(root, '.github', 'workflows', 'auto-publish.yml'), 'utf8');

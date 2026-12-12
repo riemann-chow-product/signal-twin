@@ -91,7 +91,7 @@
       <div class="sidebar-foot">
         <div class="health"><i></i><span>ONLINE</span></div>
         <div class="muted path">STATIC TASK CONSOLE</div>
-        <div class="version">v0.3.16 // GITHUB PAGES</div>
+        <div class="version">v0.3.17 // GITHUB PAGES</div>
       </div>
     </aside>
 
@@ -108,6 +108,8 @@
             <a class="btn primary" href="https://github.com/riemann-chow-product/signal-twin/actions">运行记录</a>
           </div>
         </header>
+
+        <div class="site-note" id="effectiveModelBar" style="margin-bottom:14px">当前生效模型：读取中…</div>
 
         <div class="mode-tabs" role="tablist" aria-label="提交方式">
           <button class="mode-tab active" type="button" role="tab" aria-selected="true" data-mode="issue" id="tabIssue">
@@ -210,6 +212,7 @@
     </main>
   </div>
 
+  <script src="./effective-model.js"></script>
   <script src="./dispatch.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
@@ -439,6 +442,18 @@
     $('rememberPat').addEventListener('change', persistPat);
 
     /* ---------- boot ---------- */
+    (function showEffectiveModel() {
+      const cfg = window.SIGNAL_TWIN_MODEL || {};
+      const name = cfg.name || 'gpt-4o-mini';
+      const baseUrl = cfg.baseUrl || 'https://api.openai.com/v1';
+      const source = cfg.source === 'secret' ? '（仓库配置）' : '（默认值）';
+      const bar = $('effectiveModelBar');
+      if (bar) bar.textContent = `当前生效模型：${name} · ${baseUrl} ${source}；模型框留空即使用此配置`;
+      document.querySelectorAll('[data-field="model"]').forEach((input) => {
+        input.placeholder = `留空用 ${name}`;
+        input.title = `当前生效模型：${name} (${baseUrl})`;
+      });
+    })();
     const bootHash = window.location.hash;
     if (bootHash === '#schedule') window.location.replace('./schedule.html');
     loadPat();

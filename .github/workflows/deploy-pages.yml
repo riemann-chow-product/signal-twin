@@ -47,6 +47,9 @@ jobs:
         continue-on-error: true
 
       - name: Build Pages site
+        env:
+          MODEL_NAME: ${{ secrets.MODEL_NAME }}
+          MODEL_BASE_URL: ${{ secrets.MODEL_BASE_URL }}
         run: |
           set -euo pipefail
           mkdir -p _site/site _site/web/public _site/docs
@@ -54,6 +57,16 @@ jobs:
           cp -R site/. _site/site/
           cp web/public/style.css _site/web/public/
           cp -R docs/. _site/docs/
+          # Public, credential-free model info for the task console.
+          node -e '
+            const fs = require("fs");
+            const config = {
+              name: process.env.MODEL_NAME || "gpt-4o-mini",
+              baseUrl: process.env.MODEL_BASE_URL || "https://api.openai.com/v1",
+              source: process.env.MODEL_NAME || process.env.MODEL_BASE_URL ? "secret" : "default",
+            };
+            fs.writeFileSync("_site/site/effective-model.js", "window.SIGNAL_TWIN_MODEL = " + JSON.stringify(config) + ";\n");
+          '
           node scripts/build-pages-monitor.js state-snapshot _site
           touch _site/.nojekyll
 
