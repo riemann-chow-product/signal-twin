@@ -181,7 +181,7 @@
               <span class="badge">FINE-GRAINED PAT</span>
             </div>
             <p class="site-note">不走 Issue：参数直接触发 <code>auto-publish.yml</code>。勾选微信时任务会自动派发到本机 self-hosted runner（runner IP 才在微信白名单内）；runner 离线时任务会一直排队，请保持 Mac 开机在线。</p>
-            <p class="site-note warn">实时运行要求模型可用：若 <code>OPENAI_API_KEY</code> 失效或模型无响应，任务会直接失败，不会用模板兜底内容发到公众号；演练模式允许降级预览。</p>
+            <p class="site-note warn">实时运行要求模型可用：若 <code>OPENAI_API_KEY</code> 失效或模型无响应，任务会直接失败，不会用模板兜底内容发到公众号；演练模式允许降级预览。失败原因会写进 Actions 运行摘要和首页监控面板。</p>
             <div class="pat-row">
               <label class="pat-field">GitHub Token（仅本仓库 <code>Actions: read and write</code>）
                 <input id="pat" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
