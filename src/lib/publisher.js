@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { firstUrl, truncate, sleep } = require('./utils');
+const { cleanTitle } = require('./quality');
 
 function defaultRunner(command, args, options = {}) {
   return new Promise((resolve) => {
@@ -57,7 +58,7 @@ class Publisher {
 
   buildArticle(item, { now = new Date() } = {}) {
     const persona = this.config.persona || {};
-    const title = item.title || '未命名选题';
+    const title = cleanTitle(item.title) || '未命名选题';
     const followImage = this._relativeImage(this.config.publishing.wechatFollowImage || './assets/wechat-follow.png');
     if (!fs.existsSync(path.resolve(this.config.publishing.wechatFollowImage || ''))) {
       this.logger?.warn(`WeChat follow image not found: ${this.config.publishing.wechatFollowImage}`);
@@ -66,7 +67,7 @@ class Publisher {
     const signals = item.signals || [];
     const links = signals
       .filter((signal) => signal.url)
-      .map((signal) => `[${truncate(signal.title, 26)}](${signal.url})`)
+      .map((signal) => `[${cleanTitle(signal.title, 26)}](${signal.url})`)
       .join('、');
     const hook = item.hook || `关于${item.tags?.[0] || '这个话题'}，我最近有一个判断。`;
     const outline = (item.outline || []).filter(Boolean);
@@ -123,7 +124,7 @@ class Publisher {
     const args = [
       'publish', articlePath,
       '--platform', task.platform,
-      '--title', task.title,
+      '--title', cleanTitle(task.title),
       '--tags', (task.tags || []).join(','),
       '--author', this.config.publishing.author || this.config.persona.name,
     ];

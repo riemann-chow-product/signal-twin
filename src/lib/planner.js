@@ -1,6 +1,7 @@
 'use strict';
 
 const { sha256, truncate } = require('./utils');
+const { cleanTitle } = require('./quality');
 const { SUPPORTED_PLATFORMS } = require('./config');
 
 const FORMATS = ['deep-dive', 'short', 'thread', 'opinion', 'checklist', 'teardown'];
@@ -26,6 +27,8 @@ function heuristicPlan({ scored, config, state, count, now }) {
       : ANGLES[index % ANGLES.length];
     const signalIds = angle === 'bridge' && second ? [signal.id, second.id] : [signal.id];
 
+    const signalTitle = cleanTitle(signal.title, 60);
+    const secondTitle = cleanTitle(second?.title || '另一个趋势', 60);
     const titles = {
       bridge: `${topic}的新变化：把两个信号放在一起看`,
       contrarian: `${topic}：大家都在说的一点，可能恰恰是误区`,
@@ -34,7 +37,7 @@ function heuristicPlan({ scored, config, state, count, now }) {
       'field-notes': `关于${topic}，我最近观察到的一件事`,
     };
     const hooks = {
-      bridge: `「${truncate(signal.title, 38)}」和「${truncate(second?.title || '另一个趋势', 38)}」看起来无关，其实指向同一个判断。`,
+      bridge: `「${truncate(signalTitle, 38)}」和「${truncate(secondTitle, 38)}」看起来无关，其实指向同一个判断。`,
       contrarian: `关于${topic}，流行的说法是「先上工具再说」。我想反过来讲。`,
       checklist: `每次讨论${topic}，大家最容易跳过的是下面这几步。`,
       teardown: `与其继续讨论概念，不如看一个具体场景里发生了什么。`,
@@ -43,10 +46,10 @@ function heuristicPlan({ scored, config, state, count, now }) {
 
     const format = platform === 'x' ? 'thread' : (['checklist', 'teardown'].includes(angle) ? 'deep-dive' : 'opinion');
     const title = brief
-      ? truncate(`${brief}｜${topic}`, 60)
-      : (titles[angle] || titles['field-notes']);
+      ? cleanTitle(`${brief}｜${topic}`, 60)
+      : cleanTitle(titles[angle] || titles['field-notes'], 60);
     const hookText = brief
-      ? `本轮任务：${brief}。结合「${truncate(signal.title, 32)}」，我的判断是：`
+      ? `本轮任务：${brief}。结合「${cleanTitle(signal.title, 32)}」，我的判断是：`
       : (hooks[angle] || hooks['field-notes']);
     items.push({
       id: itemId([platform, signalIds.join(','), title]),
@@ -60,7 +63,7 @@ function heuristicPlan({ scored, config, state, count, now }) {
         brief
           ? `先给结论：围绕「${brief}」，${topic}里最值得关注的变化是什么`
           : `先用一句话给出判断：${topic}当前最值得关注的变化`,
-        `用「${truncate(signal.title, 42)}」作为具体证据`,
+        `用「${cleanTitle(signal.title, 42)}」作为具体证据`,
         '给出一个可执行的建议，以及它不适用的场景',
         '留一个开放问题，邀请同行补充',
       ],
@@ -86,6 +89,7 @@ function buildPrompt({ scored, config, state, count, now }) {
       `必须遵守：${(persona.principles || []).join('；')}`,
       `禁止：${(persona.forbidden || []).join('；')}`,
       '选题要有观点、有因果、有可执行结论；不要空泛综述。',
+      '信号标题可能来自 RSS，引用前必须清理乱码、空白和断裂英文；不要原样堆砌英文 slug，标题不超过 60 字。',
     ].filter(Boolean).join('\n'),
     prompt: JSON.stringify({
       task: '根据最新信号制定今天的发文计划',
@@ -135,7 +139,7 @@ function validatePlan(plan, validSignalIds) {
     .map((item) => ({
       ...item,
       id: item.id || itemId([item.platform, item.title]),
-      title: truncate(item.title.trim(), 60),
+      title: cleanTitle(item.title.trim(), 60),
       signalIds: (Array.isArray(item.signalIds) ? item.signalIds : []).filter((id) => validSignalIds.has(id)),
       angle: ANGLES.includes(item.angle) ? item.angle : 'field-notes',
       format: FORMATS.includes(item.format) ? item.format : 'opinion',

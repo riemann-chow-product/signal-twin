@@ -28,6 +28,8 @@ const DEFAULT_CONFIG = {
     x: { enabled: false, queries: [], maxResultsPerQuery: 10, bearerTokenEnv: 'X_BEARER_TOKEN' },
     maxItemsPerRun: 30,
     freshnessHours: 96,
+    minSignalScore: 0.2,
+    titleDenylist: [],
     requestTimeoutMs: 12000,
   },
   model: {

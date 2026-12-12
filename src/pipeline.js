@@ -10,6 +10,7 @@ const { Publisher } = require('./lib/publisher');
 const { CoverGenerator } = require('./lib/cover');
 const { InteractionAgent } = require('./lib/interactions');
 const { scoreSignals } = require('./lib/twin');
+const { filterSignals } = require('./lib/quality');
 const { selectTasks, isDue } = require('./lib/scheduler');
 const { validateArticle, goalProgress, computeFeedback } = require('./lib/validator');
 const { writeReport } = require('./lib/report');
@@ -96,7 +97,7 @@ class Pipeline {
     }
     this.store.appendEvent({ runId, stage: 'research', type: 'complete', count: research.signals.length, stats: research.stats });
 
-    const scored = scoreSignals(research.signals, this.config, state, now);
+    const scored = filterSignals(scoreSignals(research.signals, this.config, state, now), this.config);
     for (const signal of scored) this.store.markSeen(signal.id);
 
     this.logger?.stage('plan');
