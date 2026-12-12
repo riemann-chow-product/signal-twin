@@ -295,6 +295,10 @@ jobs:
               echo ""
               cat "data/reports/$(date -u +%F).md"
             fi
+            if grep -q '"type":"degraded-blocked"' data/events.jsonl 2>/dev/null; then
+              echo ""
+              echo "> **Live publishing was blocked:** the model was unavailable or returned no usable plan. Heuristic fallback content is never published from live runs. Check `OPENAI_API_KEY` / `model.baseUrl`, or use dry-run to preview."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload artifacts

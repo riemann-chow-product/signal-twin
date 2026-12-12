@@ -9,7 +9,7 @@ const { loadConfig } = require('../src/lib/config');
 const Logger = require('../src/lib/logger');
 const { Pipeline } = require('../src/pipeline');
 
-function setup() {
+function setup(options = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'st-pipeline-'));
   const config = loadConfig({
     path: path.resolve(__dirname, '../config/example.json'),
@@ -39,8 +39,16 @@ function setup() {
     return { code: 0, stdout: `ok https://example.com/published/${calls}`, stderr: '' };
   };
   const logger = new Logger({ silent: true });
+  const model = options.model || {
+    available: true,
+    completeJSON: async () => ({
+      items: [{ title: '模型生成的选题', platform: 'wechat', signalIds: ['sig-1'], outline: ['一条真实结论'] }],
+    }),
+    complete: async () => 'ok',
+  };
   const pipeline = new Pipeline(config, logger, {
     fetchImpl: async () => { throw new Error('network disabled in test'); },
+    model,
     runner,
     deps: {},
     researcher: { collect: async () => ({ signals, stats: { sources: 1, failed: [], raw: 2 } }) },
@@ -93,4 +101,38 @@ test('kill switch prevents all actions', async () => {
   const summary = await pipeline.runOnce({ now: new Date() });
   assert.equal(summary.reason, 'kill-switch');
   assert.equal(getCalls(), 0);
+});
+
+test('live runs refuse to publish heuristic fallback content', async () => {
+  const { dir, pipeline, getCalls } = setup({
+    model: { available: false, completeJSON: async () => null, complete: async () => null },
+  });
+  const summary = await pipeline.runOnce({ now: new Date('2026-12-10T10:00:00Z') });
+  assert.equal(summary.ok, false);
+  assert.equal(summary.reason, 'model-degraded');
+  assert.match(summary.model.reason, /Model unavailable/);
+  assert.equal(summary.published.length, 0);
+  assert.equal(getCalls(), 0);
+  const events = fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf-8');
+  assert.match(events, /"type":"degraded-blocked"/);
+});
+
+test('a failed model call also blocks live publishing, but not dry runs', async () => {
+  const failingModel = {
+    available: true,
+    completeJSON: async () => { throw new Error('API 500'); },
+    complete: async () => null,
+  };
+  const live = setup({ model: failingModel });
+  const blocked = await live.pipeline.runOnce({ now: new Date('2026-12-10T10:00:00Z') });
+  assert.equal(blocked.reason, 'model-degraded');
+  assert.match(blocked.model.reason, /API 500/);
+  assert.equal(live.getCalls(), 0);
+
+  const preview = setup({ model: failingModel });
+  const dry = await preview.pipeline.runOnce({ dryRun: true, now: new Date('2026-12-10T10:00:00Z') });
+  assert.equal(dry.ok, true);
+  assert.equal(dry.plan.source, 'heuristic');
+  assert.equal(dry.model.degraded, true);
+  assert.ok(fs.existsSync(dry.published[0].article));
 });

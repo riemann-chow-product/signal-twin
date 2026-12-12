@@ -47,6 +47,42 @@ class Pipeline {
     if (!state.goalStartedAt) state.goalStartedAt = nowIso(now);
     this.store.write(state);
     this.store.appendEvent({ runId, stage: 'pipeline', type: 'start', dryRun: effectiveDryRun });
+
+    const modelInfo = {
+      name: this.config.model?.model || '',
+      available: Boolean(this.model?.available),
+      degraded: false,
+      reason: '',
+    };
+    const blockDegraded = (reason) => {
+      modelInfo.degraded = true;
+      modelInfo.reason = reason;
+      this.logger?.error(`Live run blocked: ${reason}`);
+      this.store.appendEvent({ runId, stage: 'plan', type: 'degraded-blocked', reason, model: modelInfo.name });
+      const blocked = {
+        ok: false,
+        reason: 'model-degraded',
+        runId,
+        dryRun: effectiveDryRun,
+        model: { ...modelInfo },
+        research: { signals: [], stats: { sources: 0, failed: [], raw: 0 } },
+        plan: { source: 'blocked', planId: null, items: 0 },
+        scheduled: [],
+        published: [],
+        interactions: [],
+        progress: goalProgress(this.config, state, now),
+      };
+      blocked.report = writeReport(this.config, state, blocked, now);
+      this.store.appendEvent({ runId, stage: 'pipeline', type: 'complete', ok: false, published: 0 });
+      return blocked;
+    };
+
+    // Dry runs may preview heuristic content; real posts must never be generated
+    // from the deterministic fallback when the model is unavailable.
+    if (!effectiveDryRun && !modelInfo.available) {
+      return blockDegraded('Model unavailable (check OPENAI_API_KEY and model.baseUrl)');
+    }
+
     this.logger?.stage('research');
 
     let research = { signals: [], stats: { sources: 0, failed: [], raw: 0 } };
@@ -65,6 +101,9 @@ class Pipeline {
     const stateForPlanning = { ...state, recentPublished: this.store.recentPublished(14, now) };
     const plan = await this.planner.plan({ scored, state: stateForPlanning, count: Math.max(this.config.goals.postsPerDay || 1, 1), now });
     this.store.appendEvent({ runId, stage: 'plan', type: 'complete', source: plan.source, count: plan.items.length, planId: plan.planId });
+    if (!effectiveDryRun && plan.source === 'heuristic') {
+      return blockDegraded(`Model returned no usable plan (${this.planner.degradedReason || 'unknown reason'})`);
+    }
 
     this.logger?.stage('schedule');
     const daily = this.store.daily(now.toISOString().slice(0, 10));
@@ -143,6 +182,7 @@ class Pipeline {
       ok: published.every((item) => item.ok),
       runId,
       dryRun: effectiveDryRun,
+      model: { ...modelInfo, degraded: plan.source === 'heuristic', reason: plan.source === 'heuristic' ? (this.planner.degradedReason || '') : '' },
       research,
       plan: { source: plan.source, planId: plan.planId, items: plan.items.length },
       scheduled,

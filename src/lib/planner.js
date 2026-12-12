@@ -160,15 +160,23 @@ class Planner {
     const validIds = new Set(scored.map((signal) => signal.id));
     const input = { scored, config: this.config, state, count, now };
     let plan = null;
+    this.degradedReason = null;
 
     if (this.model?.available) {
       const { system, prompt } = buildPrompt(input);
-      const raw = await this.model.completeJSON({ system, prompt, maxTokens: 2600 });
-      plan = validatePlan(raw, validIds);
+      try {
+        const raw = await this.model.completeJSON({ system, prompt, maxTokens: 2600 });
+        if (raw) plan = validatePlan(raw, validIds);
+        if (!plan) this.degradedReason = 'model returned no valid plan';
+      } catch (error) {
+        this.degradedReason = `model call failed: ${error.message}`;
+      }
+    } else {
+      this.degradedReason = 'model is unavailable (check OPENAI_API_KEY and model.baseUrl)';
     }
 
     if (!plan) {
-      this.logger?.info('Using deterministic planning fallback');
+      this.logger?.info(`Using deterministic planning fallback: ${this.degradedReason}`);
       plan = heuristicPlan(input);
     }
 
