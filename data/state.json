@@ -90,7 +90,7 @@
   },
   "goalStartedAt": "2026-12-11T13:42:37.622Z",
   "lastDiagnostics": {
-    "runId": "run-5f353179",
+    "runId": "run-81f59f3e",
     "ok": false,
     "reason": "Model unavailable (check OPENAI_API_KEY and model.baseUrl)",
     "stages": [],
