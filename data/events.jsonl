@@ -43,3 +43,6 @@
 {"ts":"2026-12-22T05:39:26.336Z","runId":"run-fd9c1794","stage":"pipeline","type":"start","dryRun":false}
 {"ts":"2026-12-22T05:39:26.337Z","runId":"run-fd9c1794","stage":"plan","type":"degraded-blocked","reason":"Model unavailable (check OPENAI_API_KEY and model.baseUrl)","model":"gpt-4o-mini"}
 {"ts":"2026-12-22T05:39:26.338Z","runId":"run-fd9c1794","stage":"pipeline","type":"complete","ok":false,"published":0}
+{"ts":"2026-12-23T04:52:11.413Z","runId":"run-b6789446","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2026-12-23T04:52:11.414Z","runId":"run-b6789446","stage":"plan","type":"degraded-blocked","reason":"Model unavailable (check OPENAI_API_KEY and model.baseUrl)","model":"gpt-4o-mini"}
+{"ts":"2026-12-23T04:52:11.415Z","runId":"run-b6789446","stage":"pipeline","type":"complete","ok":false,"published":0}
