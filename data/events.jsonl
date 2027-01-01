@@ -70,3 +70,6 @@
 {"ts":"2026-12-31T05:05:05.966Z","runId":"run-0de7ee9e","stage":"pipeline","type":"start","dryRun":false}
 {"ts":"2026-12-31T05:05:05.967Z","runId":"run-0de7ee9e","stage":"plan","type":"degraded-blocked","reason":"Model unavailable (check OPENAI_API_KEY and model.baseUrl)","model":"gpt-4o-mini"}
 {"ts":"2026-12-31T05:05:05.968Z","runId":"run-0de7ee9e","stage":"pipeline","type":"complete","ok":false,"published":0}
+{"ts":"2027-01-01T05:28:43.200Z","runId":"run-6094f746","stage":"pipeline","type":"start","dryRun":false}
+{"ts":"2027-01-01T05:28:43.201Z","runId":"run-6094f746","stage":"plan","type":"degraded-blocked","reason":"Model unavailable (check OPENAI_API_KEY and model.baseUrl)","model":"gpt-4o-mini"}
+{"ts":"2027-01-01T05:28:43.201Z","runId":"run-6094f746","stage":"pipeline","type":"complete","ok":false,"published":0}
